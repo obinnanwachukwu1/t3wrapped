@@ -31,7 +31,7 @@ from datetime import date
 from pathlib import Path
 
 from build_wrapped_html import MILESTONES, TEMPLATE, _archetype, _origin_story, adapt, build_html, sanitize_notes
-from extract_wrapped import extract_wrapped
+from extract_wrapped import extract_wrapped, load_model_manifest, pretty_model
 
 
 def test_casual_v2_only_user() -> None:
@@ -541,6 +541,31 @@ process.stdout.write(JSON.stringify(out));""" % json.dumps(view)
     print("PASS: test_voice_month_view_and_chronotype")
 
 
+def test_dynamic_model_names() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        ud = Path(tmp)
+        (ud / "model-manifest.json").write_text(json.dumps({
+            "manifest": {
+                "providers": {
+                    "claudeAgent": {"models": [{"slug": "claude-fable-5", "name": "Claude Fable 5"}]},
+                    "antigravity": {"models": [{"slug": "gemini-pro-agent", "name": "Gemini 3.1 Pro (High)"}]},
+                }
+            }
+        }), encoding="utf-8")
+        names = load_model_manifest(ud)
+        assert pretty_model("claude-fable-5", names) == "Claude Fable 5"
+        assert pretty_model("anthropic/claude-fable-5-20261015", names) == "Claude Fable 5"
+        assert pretty_model("gemini-pro-agent", names) == "Gemini 3.1 Pro (High)"
+        # Algorithmic humanization for uncatalogued/future slugs (no hardcoded model list)
+        assert pretty_model("claude-fable-6-1", names) == "Claude Fable 6.1"
+        assert pretty_model("gpt-6.2-astra", names) == "GPT-6.2 Astra"
+        assert pretty_model("gpt-daybreak-blue-latest", names) == "Daybreak Blue"
+        assert pretty_model("gemini-4-neon", names) == "Gemini 4 Neon"
+        assert pretty_model("grok-4.7-medium", names) == "Grok 4.7"
+        assert pretty_model("composer-2.5", names) == "Composer 2.5"
+    print("PASS: test_dynamic_model_names")
+
+
 if __name__ == "__main__":
     test_casual_v2_only_user()
     test_demo_and_guardrails()
@@ -554,4 +579,5 @@ if __name__ == "__main__":
     test_scale_extremes_and_mobile_safety()
     test_hours_graphics_tracking_and_entrances()
     test_voice_month_view_and_chronotype()
+    test_dynamic_model_names()
     print("ALL TESTS PASSED")

@@ -45,33 +45,26 @@ PROVIDER_LABELS = {
     "pi": "Pi",
 }
 
-MODEL_NAMES = {
-    "claude-opus-5-5": "Claude Opus 5.5",
-    "claude-sonnet-5-5": "Claude Sonnet 5.5",
-    "claude-haiku-5-5": "Claude Haiku 5.5",
-    "claude-fable-5-2": "Claude Fable 5.2",
-    "claude-fable-5-1": "Claude Fable 5.1",
-    "claude-opus-5": "Claude Opus 5",
-    "claude-opus-4-8": "Claude Opus 4.8",
-    "gemini-4-neon": "Gemini 4 Neon",
-    "gemini-4-carbon": "Gemini 4 Carbon",
-    "gemini-4-hydrogen": "Gemini 4 Hydrogen",
-    "gpt-6.2-sol": "GPT-6.2 Sol",
-    "gpt-6.2-astra": "GPT-6.2 Astra",
-    "gpt-6.1-sol": "GPT-6.1 Sol",
-    "gpt-6.1-terra": "GPT-6.1 Terra",
-    "gpt-6-astra": "GPT-6 Astra",
-    "gpt-6-luna": "GPT-6 Luna",
-    "gpt-6-sol": "GPT-6 Sol",
-    "gpt-5.6-sol": "GPT-5.6 Sol",
-    "gpt-5.6-terra": "GPT-5.6 Terra",
-    "gpt-5.4": "GPT-5.4",
-    "gpt-daybreak-blue-latest": "Daybreak Blue",
-    "grok-4.7": "Grok 4.7",
-    "grok-4.7-medium": "Grok 4.7",
-    "grok-4.6": "Grok 4.6",
-    "composer-2.5": "Composer 2.5",
-}
+def load_model_manifest(userdata_dir: Path) -> dict[str, str]:
+    """Read T3 Code's own local model-manifest.json for official model display names."""
+    names: dict[str, str] = {}
+    p = userdata_dir / "model-manifest.json"
+    if not p.exists():
+        return names
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        manifest = doc.get("manifest") if isinstance(doc, dict) else None
+        providers = (manifest or {}).get("providers") if isinstance(manifest, dict) else None
+        if isinstance(providers, dict):
+            for pdata in providers.values():
+                for entry in (pdata or {}).get("models") or []:
+                    slug = entry.get("slug")
+                    name = entry.get("name")
+                    if isinstance(slug, str) and isinstance(name, str) and slug and name:
+                        names[slug] = name
+    except Exception:
+        pass
+    return names
 
 
 def pretty_provider(pid: str | None) -> str:
@@ -80,12 +73,55 @@ def pretty_provider(pid: str | None) -> str:
     return PROVIDER_LABELS.get(pid, pid)
 
 
-def pretty_model(model: str | None) -> str:
+_UPPER_TOKENS = {"gpt", "ai", "oss", "xl", "r1", "v1", "v2", "v3"}
+
+
+def pretty_model(model: str | None, manifest_names: dict[str, str] | None = None) -> str:
     if not model:
         return "Unknown"
-    if "/" in model:
-        model = model.split("/", 1)[1]
-    return MODEL_NAMES.get(model, model)
+    raw = str(model).strip()
+    if "/" in raw:
+        raw = raw.split("/", 1)[1]
+    if manifest_names:
+        if raw in manifest_names:
+            return manifest_names[raw]
+        stripped = re.sub(r"-(?:20\d{6}|20\d{2}-\d{2}-\d{2}|latest)$", "", raw)
+        if stripped in manifest_names:
+            return manifest_names[stripped]
+    # Algorithmic humanizer for any uncatalogued, nightly, or future model slug
+    s = re.sub(r"-(?:20\d{6}|20\d{2}-\d{2}-\d{2}|latest)$", "", raw)
+    # claude-<family>-<maj>-<min> -> Claude <Family> <maj>.<min>
+    m_cl = re.match(r"^claude-([a-z]+)-(\d+)(?:-(\d+))?(?:-(.+))?$", s, re.I)
+    if m_cl:
+        fam = m_cl.group(1).capitalize()
+        ver = f"{m_cl.group(2)}.{m_cl.group(3)}" if m_cl.group(3) else m_cl.group(2)
+        tail = (" " + " ".join(w.capitalize() for w in m_cl.group(4).split("-"))) if m_cl.group(4) else ""
+        return f"Claude {fam} {ver}{tail}"
+    # gpt-<ver>[-rest] -> GPT-<ver> [Rest]
+    m_gpt = re.match(r"^gpt-(\d+(?:\.\d+)?)(?:-(.+))?$", s, re.I)
+    if m_gpt:
+        ver = m_gpt.group(1)
+        tail = (" " + " ".join(w.upper() if w.lower() in _UPPER_TOKENS else w.capitalize() for w in m_gpt.group(2).split("-"))) if m_gpt.group(2) else ""
+        return f"GPT-{ver}{tail}"
+    # grok-<ver>-(low|medium|high) -> Grok <ver>
+    m_gr = re.match(r"^grok-(\d+(?:\.\d+)?)(?:-(?:low|medium|high))?$", s, re.I)
+    if m_gr:
+        return f"Grok {m_gr.group(1)}"
+    parts = [p for p in s.split("-") if p]
+    if parts and parts[0].lower() == "gpt" and len(parts) >= 2:
+        parts = parts[1:]  # e.g. gpt-daybreak-blue-latest -> Daybreak Blue
+    out: list[str] = []
+    for tok in parts:
+        low = tok.lower()
+        if re.match(r"^\d+(?:\.\d+)?$", tok):
+            out.append(tok)
+        elif low in _UPPER_TOKENS:
+            out.append(tok.upper())
+        elif re.match(r"^o\d+$", low):
+            out.append(low)
+        else:
+            out.append(tok.capitalize())
+    return " ".join(out) if out else raw
 
 
 def parse_iso(ts: str | None) -> datetime | None:
@@ -140,7 +176,12 @@ def _latest_versioned_file(userdata_dir: Path, pattern: str) -> Path | None:
     return matches[0] if matches else None
 
 
-def extract_token_usage(userdata_dir: Path, year: int | None, tz_offset: float) -> dict[str, Any]:
+def extract_token_usage(
+    userdata_dir: Path,
+    year: int | None,
+    tz_offset: float,
+    manifest_names: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """Read unified multi-provider token usage across scan, Antigravity, and Cursor caches."""
     empty = {
         "available": False,
@@ -204,7 +245,7 @@ def extract_token_usage(userdata_dir: Path, year: int | None, tz_offset: float) 
         reasoning_tok += rea_t
         records += 1
         prov_tokens[prov_name] += tot
-        model_tokens[(prov_name, pretty_model(model_id))] += tot
+        model_tokens[(prov_name, pretty_model(model_id, manifest_names))] += tot
         if direct_cost is not None:
             api_cost += direct_cost
         else:
@@ -812,6 +853,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     cur = db.cursor()
     tz_offset = detect_local_tz_offset_hours()
     year_prefix = f"{year}-" if year else None
+    manifest_names = load_model_manifest(userdata_dir)
 
     # Earliest ever T3 Code timestamp + earliest project name
     first_seen_candidates: list[str] = []
@@ -1181,9 +1223,9 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         m2 = month_model_runs[sorted_months[-1]].most_common(1)[0][0]
         if m1 != m2:
             model_breakup = {
-                "fromModel": pretty_model(m1),
+                "fromModel": pretty_model(m1, manifest_names),
                 "fromMonth": datetime.strptime(sorted_months[0] + "-01", "%Y-%m-%d").strftime("%b"),
-                "toModel": pretty_model(m2),
+                "toModel": pretty_model(m2, manifest_names),
                 "toMonth": datetime.strptime(sorted_months[-1] + "-01", "%Y-%m-%d").strftime("%b"),
             }
 
@@ -1446,7 +1488,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     device_artifacts = len(list(device_dir.glob("*"))) if device_dir.exists() else 0
 
     # 8. Token usage across ALL harnesses
-    token_stats = extract_token_usage(userdata_dir, year, tz_offset)
+    token_stats = extract_token_usage(userdata_dir, year, tz_offset, manifest_names)
 
     # Derived metrics
     total_threads = top_threads + subagent_threads
@@ -1503,7 +1545,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     cross_provider_pct = round(cross_provider_count / max(subagent_total, 1) * 100, 1)
 
     top_models = [
-        {"provider": pretty_provider(p), "model": pretty_model(m), "runs": cnt, "sharePct": round(cnt / max(total_runs, 1) * 100, 1)}
+        {"provider": pretty_provider(p), "model": pretty_model(m, manifest_names), "runs": cnt, "sharePct": round(cnt / max(total_runs, 1) * 100, 1)}
         for (p, m), cnt in model_runs.most_common(6)
     ]
 
