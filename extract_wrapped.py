@@ -26,7 +26,7 @@ import sqlite3
 import sys
 import time
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 from typing import Any
 
@@ -67,10 +67,46 @@ def load_model_manifest(userdata_dir: Path) -> dict[str, str]:
     return names
 
 
+_CANONICAL_PROVIDERS = {
+    "claudeagent": "claudeAgent",
+    "claude": "claudeAgent",
+    "codex": "codex",
+    "antigravity": "antigravity",
+    "cursor": "cursor",
+    "grok": "cursor",
+    "opencode": "opencode",
+    "fx": "fx",
+    "kiro": "kiro",
+    "muse": "muse",
+    "pi": "pi",
+}
+
+
+def canonical_provider(prov: str | None, instance_id: str | None = None) -> str:
+    """Normalize provider or UUID-suffixed provider_instance_id (e.g. codex:uuid) to its provider family."""
+    for raw in (prov, instance_id):
+        if not raw or not isinstance(raw, str):
+            continue
+        s = raw.strip()
+        if not s or s.lower() == "unknown":
+            continue
+        low = s.lower()
+        if low in _CANONICAL_PROVIDERS:
+            return _CANONICAL_PROVIDERS[low]
+        head = re.split(r"[:/\-_@.\s]", low, maxsplit=1)[0]
+        if head in _CANONICAL_PROVIDERS:
+            return _CANONICAL_PROVIDERS[head]
+    for raw in (prov, instance_id):
+        if raw and isinstance(raw, str) and raw.strip():
+            return raw.strip()
+    return "unknown"
+
+
 def pretty_provider(pid: str | None) -> str:
     if not pid:
         return "Unknown"
-    return PROVIDER_LABELS.get(pid, pid)
+    fam = canonical_provider(pid)
+    return PROVIDER_LABELS.get(fam, PROVIDER_LABELS.get(pid, fam))
 
 
 _UPPER_TOKENS = {"gpt", "ai", "oss", "xl", "r1", "v1", "v2", "v3"}
@@ -151,6 +187,26 @@ def table_exists(cur: sqlite3.Cursor, name: str) -> bool:
     return row is not None
 
 
+def to_local(dt: datetime, local_tz: tzinfo | None = None) -> datetime:
+    """Convert an aware UTC/ISO datetime to local time using the DST rules in effect on that date."""
+    return dt.astimezone(local_tz)
+
+
+def local_dt_for(ts_str: str | None, local_tz: tzinfo | None = None) -> datetime | None:
+    dt = parse_iso(ts_str)
+    return to_local(dt, local_tz) if dt else None
+
+
+def in_local_year(ts_str: str | None, year: int | None, local_tz: tzinfo | None = None) -> bool:
+    """True when ts_str falls inside `year` in local time (or when year is None / timestamp unparseable)."""
+    if year is None or not ts_str:
+        return True
+    ldt = local_dt_for(ts_str, local_tz)
+    if ldt is not None:
+        return ldt.year == year
+    return ts_str.startswith(f"{year}-")
+
+
 def detect_local_tz_offset_hours() -> float:
     local_now = datetime.now().astimezone()
     offset = local_now.utcoffset()
@@ -179,7 +235,7 @@ def _latest_versioned_file(userdata_dir: Path, pattern: str) -> Path | None:
 def extract_token_usage(
     userdata_dir: Path,
     year: int | None,
-    tz_offset: float,
+    local_tz: tzinfo | None = None,
     manifest_names: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Read unified multi-provider token usage across scan, Antigravity, and Cursor caches."""
@@ -229,7 +285,7 @@ def extract_token_usage(
         if not isinstance(ts_ms, (int, float)):
             return
         try:
-            local_dt = datetime.fromtimestamp(ts_ms / 1000.0 + tz_offset * 3600.0, tz=timezone.utc)
+            local_dt = to_local(datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc), local_tz)
         except (OverflowError, OSError, ValueError):
             return
         if year is not None and local_dt.year != year:
@@ -529,7 +585,7 @@ def compute_fingerprint(stats: dict[str, Any]) -> dict[str, Any]:
     m_pct = float(cp.get("mobileStartPct") or 0)
     m_sess = int(cp.get("mobileSessions") or 0)
     add("pocket", "Pocket", 0.7 * clamp(m_pct / 60) + 0.3 * clamp(m_sess / 500),
-        f"{round(m_pct)}%", "of threads you started, on a phone")
+        f"{round(m_pct)}%", "started on a phone")
 
     sched = int(cp.get("scheduledRuns") or 0)
     add("clock", "Clockwork", (math.log10(1 + sched) / 4) if sched else 0, _fmt_int(sched), "scheduled runs")
@@ -630,7 +686,7 @@ def compute_origin(
     first_v2_run_at: str | None,
     first_project: str | None,
     userdata_dir: Path,
-    tz_offset: float,
+    local_tz: tzinfo | None = None,
 ) -> dict[str, Any]:
     """Compare user's install date against real T3 Code public release milestones."""
     launch_date = datetime(2026, 3, 1, 0, 0, 0, tzinfo=timezone.utc)
@@ -661,7 +717,7 @@ def compute_origin(
             "milestones": [],
         }
 
-    local_first = datetime.fromtimestamp(first_dt.timestamp() + tz_offset * 3600.0, tz=timezone.utc)
+    local_first = to_local(first_dt, local_tz)
     first_iso_day = local_first.strftime("%Y-%m-%d")
     first_label = local_first.strftime("%b %d, %Y").replace(" 0", " ")
 
@@ -800,7 +856,12 @@ def normalize_os(raw: str | None) -> str:
     return (raw or "").strip()
 
 
-def scan_tool_names(db: sqlite3.Connection, year_prefix: str | None, budget_seconds: float) -> dict[str, Any] | None:
+def scan_tool_names(
+    db: sqlite3.Connection,
+    year: int | None,
+    budget_seconds: float,
+    local_tz: tzinfo | None = None,
+) -> dict[str, Any] | None:
     """Count T3 tool calls by name. Reads only `$.toolName` and `$.input.environmentId` inside SQLite.
 
     This walks every dynamic-tool item, which can take minutes on a very large database, so it
@@ -816,17 +877,30 @@ def scan_tool_names(db: sqlite3.Connection, year_prefix: str | None, budget_seco
     db.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 20000)
     idx = "orchestration_v2_projection_turn_items_thread_type_idx"
     has_idx = cur.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name=?", (idx,)).fetchone()
-    q = (
-        "SELECT json_extract(payload_json, '$.toolName'), status, "
-        "json_extract(payload_json, '$.input.environmentId'), COUNT(*) "
-        "FROM orchestration_v2_projection_turn_items "
-        + (f"INDEXED BY {idx} " if has_idx else "")
-        + "WHERE type = 'dynamic_tool' AND json_valid(payload_json)"
-        + (" AND updated_at LIKE ?" if year_prefix else "")
-        + " GROUP BY 1, 2, 3"
-    )
+    # Loose UTC window around local year boundaries (covers UTC-12..UTC+14), then exact local-year filter on boundary dates
+    if year is not None:
+        lo_utc = f"{year - 1}-12-30T00:00:00Z"
+        hi_utc = f"{year + 1}-01-02T23:59:59Z"
+        q = (
+            "SELECT json_extract(payload_json, '$.toolName'), status, "
+            "json_extract(payload_json, '$.input.environmentId'), updated_at "
+            "FROM orchestration_v2_projection_turn_items "
+            + (f"INDEXED BY {idx} " if has_idx else "")
+            + "WHERE type = 'dynamic_tool' AND json_valid(payload_json) "
+            + "AND (updated_at IS NULL OR (updated_at >= ? AND updated_at <= ?))"
+        )
+        params: tuple[Any, ...] = (lo_utc, hi_utc)
+    else:
+        q = (
+            "SELECT json_extract(payload_json, '$.toolName'), status, "
+            "json_extract(payload_json, '$.input.environmentId'), COUNT(*) "
+            "FROM orchestration_v2_projection_turn_items "
+            + (f"INDEXED BY {idx} " if has_idx else "")
+            + "WHERE type = 'dynamic_tool' AND json_valid(payload_json) GROUP BY 1, 2, 3"
+        )
+        params = ()
     try:
-        rows = cur.execute(q, (year_prefix + "%",) if year_prefix else ()).fetchall()
+        rows = cur.execute(q, params).fetchall()
     except sqlite3.OperationalError:
         return None
     finally:
@@ -834,16 +908,33 @@ def scan_tool_names(db: sqlite3.Connection, year_prefix: str | None, budget_seco
 
     done: Counter[str] = Counter()
     env_calls: Counter[str] = Counter()
-    for tool, status, env_id, n in rows:
-        base = re.split(r"__|\.", str(tool or ""))[-1]  # "t3-code.html_render" and "mcp__t3-code__html_render"
-        if status == "completed":
-            done[base] += int(n)
-        if env_id:
-            env_calls[str(env_id)] += int(n)
+    if year is not None:
+        yp = f"{year}-"
+        for tool, status, env_id, ts in rows:
+            if ts and not (ts.startswith(yp) and not ts.startswith(f"{year}-01-01") and not ts.startswith(f"{year}-12-31")):
+                if not in_local_year(ts, year, local_tz):
+                    continue
+            base = re.split(r"__|\.", str(tool or ""))[-1]
+            if status == "completed":
+                done[base] += 1
+            if env_id:
+                env_calls[str(env_id)] += 1
+    else:
+        for tool, status, env_id, n in rows:
+            base = re.split(r"__|\.", str(tool or ""))[-1]  # "t3-code.html_render" and "mcp__t3-code__html_render"
+            if status == "completed":
+                done[base] += int(n)
+            if env_id:
+                env_calls[str(env_id)] += int(n)
     return {"completed": done, "envCalls": env_calls}
 
 
-def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_seconds: float = 240.0) -> dict[str, Any]:
+def extract_wrapped(
+    userdata_dir: Path,
+    year: int | None = None,
+    tool_scan_seconds: float = 240.0,
+    local_tz: tzinfo | None = None,
+) -> dict[str, Any]:
     db_path = userdata_dir / "statev2.sqlite"
     if not db_path.exists():
         raise FileNotFoundError(f"T3 Code database not found at {db_path}")
@@ -851,8 +942,6 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     uri = f"file:{db_path.as_posix()}?mode=ro"
     db = sqlite3.connect(uri, uri=True)
     cur = db.cursor()
-    tz_offset = detect_local_tz_offset_hours()
-    year_prefix = f"{year}-" if year else None
     manifest_names = load_model_manifest(userdata_dir)
 
     # Earliest ever T3 Code timestamp + earliest project name
@@ -908,29 +997,27 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
             v1_q = "SELECT created_at, 'unknown' FROM projection_thread_messages"
 
         for ts_str, v1_prov in cur.execute(v1_q):
-            if year_prefix and ts_str and not ts_str.startswith(year_prefix):
+            if not in_local_year(ts_str, year, local_tz):
                 continue
-            dt = parse_iso(ts_str)
-            if dt:
-                local_dt = datetime.fromtimestamp(dt.timestamp() + tz_offset * 3600.0, tz=timezone.utc)
+            local_dt = local_dt_for(ts_str, local_tz)
+            if local_dt:
                 dkey = local_dt.strftime("%Y-%m-%d")
                 v1_day_counts[dkey] += 1
                 v1_day_providers[dkey][pretty_provider(v1_prov)] += 1
                 v1_message_count += 1
     if table_exists(cur, "projection_threads"):
         for ts_str, ms_json in cur.execute("SELECT created_at, model_selection_json FROM projection_threads"):
-            if year_prefix and ts_str and not ts_str.startswith(year_prefix):
+            if not in_local_year(ts_str, year, local_tz):
                 continue
-            dt = parse_iso(ts_str)
-            if dt:
-                local_dt = datetime.fromtimestamp(dt.timestamp() + tz_offset * 3600.0, tz=timezone.utc)
+            local_dt = local_dt_for(ts_str, local_tz)
+            if local_dt:
                 dkey = local_dt.strftime("%Y-%m-%d")
                 v1_day_counts[dkey] += 1
                 if ms_json:
                     try:
                         ms = json.loads(ms_json)
-                        p = ms.get("instanceId") or ms.get("provider")
-                        if p:
+                        p = canonical_provider(ms.get("provider"), ms.get("instanceId"))
+                        if p and p != "unknown":
                             v1_day_providers[dkey][pretty_provider(p)] += 1
                     except Exception:
                         pass
@@ -950,7 +1037,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         for tid, rc, created_at in cur.execute("SELECT thread_id, run_count, created_at FROM scheduled_tasks"):
             if tid:
                 scheduled_thread_ids.add(tid)
-            if year_prefix and created_at and not created_at.startswith(year_prefix):
+            if not in_local_year(created_at, year, local_tz):
                 continue
             scheduled_task_count += 1
             scheduled_runs_total += int(rc or 0)
@@ -983,7 +1070,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
             """
         )
         for tid, pid, title, def_prov, pinst, created_at, pjson in rows:
-            if year_prefix and created_at and not created_at.startswith(year_prefix):
+            if not in_local_year(created_at, year, local_tz):
                 continue
             d = json.loads(pjson) if pjson else {}
             thread_titles[tid] = title or "Untitled thread"
@@ -1083,14 +1170,14 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
             """
         )
         for tid, prov, pinst, status, req_at, comp_at, pjson in rows:
-            if year_prefix and req_at and not req_at.startswith(year_prefix):
+            if not in_local_year(req_at, year, local_tz):
                 continue
             total_runs += 1
             run_statuses[status or "unknown"] += 1
             d = json.loads(pjson) if pjson else {}
             ms = d.get("modelSelection") or {}
             model = ms.get("model") or d.get("model") or "unknown"
-            p = pinst or prov or "unknown"
+            p = canonical_provider(prov, pinst)
             provider_runs[p] += 1
             model_runs[(p, model)] += 1
             thread_run_counts[tid] += 1
@@ -1113,7 +1200,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
             dt = parse_iso(req_at)
             if dt:
                 ts = dt.timestamp()
-                local_dt = datetime.fromtimestamp(ts + tz_offset * 3600.0, tz=timezone.utc)
+                local_dt = to_local(dt, local_tz)
                 mkey = local_dt.strftime("%Y-%m")
                 dkey = local_dt.strftime("%Y-%m-%d")
                 month_provider_runs[mkey][p] += 1
@@ -1165,7 +1252,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
 
     peak_c_date = None
     if peak_c_ts is not None:
-        local_peak = datetime.fromtimestamp(peak_c_ts + tz_offset * 3600.0, tz=timezone.utc)
+        local_peak = to_local(datetime.fromtimestamp(peak_c_ts, tz=timezone.utc), local_tz)
         peak_c_date = local_peak.strftime("%b %d, %Y · %I:%M %p").replace(" 0", " ")
 
     # Longest continuous HUMAN coding session
@@ -1208,7 +1295,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         if table_exists(cur, "orchestration_v2_projection_runs")
         else None
     )
-    origin_stats = compute_origin(first_seen_at, first_v2_run_at, first_project_name, userdata_dir, tz_offset)
+    origin_stats = compute_origin(first_seen_at, first_v2_run_at, first_project_name, userdata_dir, local_tz)
 
     peak_day_iso, peak_day_runs = day_runs.most_common(1)[0] if day_runs else ("", 0)
     peak_day_label = (
@@ -1239,15 +1326,17 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         q = f"""
             SELECT
                 s.origin,
-                COALESCE(p.provider_instance_id, p.default_provider, 'unknown') AS parent_prov,
-                COALESCE(s.provider_instance_id, s.provider, 'unknown') AS child_prov,
+                p.default_provider AS parent_prov,
+                p.provider_instance_id AS parent_inst,
+                s.provider AS child_prov,
+                s.provider_instance_id AS child_inst,
                 s.started_at,
                 {run_col}
             FROM orchestration_v2_projection_subagents s
             LEFT JOIN orchestration_v2_projection_threads p ON p.thread_id = s.thread_id
         """
-        for origin, p_prov, c_prov, started_at, sub_run_id in cur.execute(q):
-            if year_prefix and started_at and not started_at.startswith(year_prefix):
+        for origin, p_def, p_inst, c_prov, c_inst, started_at, sub_run_id in cur.execute(q):
+            if not in_local_year(started_at, year, local_tz):
                 continue
             if sub_run_id:
                 subagents_per_run[sub_run_id] += 1
@@ -1256,33 +1345,35 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
                 app_owned_subagents += 1
             else:
                 provider_native_subagents += 1
-            relay_pairs[(p_prov, c_prov)] += 1
-            if p_prov != c_prov and p_prov != "unknown" and c_prov != "unknown":
+            p_fam = canonical_provider(p_def, p_inst)
+            c_fam = canonical_provider(c_prov, c_inst)
+            relay_pairs[(p_fam, c_fam)] += 1
+            if p_fam != c_fam and p_fam != "unknown" and c_fam != "unknown":
                 cross_provider_count += 1
 
     handoff_count = 0
     if table_exists(cur, "orchestration_v2_projection_context_handoffs"):
-        handoff_count = (
-            cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_context_handoffs WHERE updated_at LIKE ?", (year_prefix + "%",)).fetchone()[0]
-            if year_prefix
-            else cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_context_handoffs").fetchone()[0]
+        handoff_count = sum(
+            1
+            for (ts_str,) in cur.execute("SELECT updated_at FROM orchestration_v2_projection_context_handoffs")
+            if in_local_year(ts_str, year, local_tz)
         )
 
     transfer_count = 0
     if table_exists(cur, "orchestration_v2_projection_context_transfers"):
-        transfer_count = (
-            cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_context_transfers WHERE updated_at LIKE ?", (year_prefix + "%",)).fetchone()[0]
-            if year_prefix
-            else cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_context_transfers").fetchone()[0]
+        transfer_count = sum(
+            1
+            for (ts_str,) in cur.execute("SELECT updated_at FROM orchestration_v2_projection_context_transfers")
+            if in_local_year(ts_str, year, local_tz)
         )
 
     # 5. Checkpoints & Plans
     checkpoints_count = 0
     if table_exists(cur, "orchestration_v2_projection_checkpoints"):
-        checkpoints_count = (
-            cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_checkpoints WHERE captured_at LIKE ?", (year_prefix + "%",)).fetchone()[0]
-            if year_prefix
-            else cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_checkpoints").fetchone()[0]
+        checkpoints_count = sum(
+            1
+            for (ts_str,) in cur.execute("SELECT captured_at FROM orchestration_v2_projection_checkpoints")
+            if in_local_year(ts_str, year, local_tz)
         )
     plans_count = (
         cur.execute("SELECT COUNT(*) FROM orchestration_v2_projection_plans").fetchone()[0]
@@ -1298,7 +1389,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         for status, ca, ra in cur.execute(
             "SELECT status, created_at, resolved_at FROM orchestration_v2_projection_runtime_requests WHERE kind='user_input'"
         ):
-            if year_prefix and ca and not ca.startswith(year_prefix):
+            if not in_local_year(ca, year, local_tz):
                 continue
             q_total += 1
             if status == "pending":
@@ -1322,7 +1413,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     approval_prompts = 0
     if table_exists(cur, "orchestration_v2_projection_runtime_requests"):
         for (ca,) in cur.execute("SELECT created_at FROM orchestration_v2_projection_runtime_requests WHERE kind='command'"):
-            if year_prefix and ca and not ca.startswith(year_prefix):
+            if not in_local_year(ca, year, local_tz):
                 continue
             approval_prompts += 1
 
@@ -1371,7 +1462,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     host_app_sessions = 0
     if table_exists(cur, "auth_sessions"):
         for dtype, cos, issued_at in cur.execute("SELECT client_device_type, client_os, issued_at FROM auth_sessions"):
-            if year_prefix and issued_at and not issued_at.startswith(year_prefix):
+            if not in_local_year(issued_at, year, local_tz):
                 continue
             os_name = normalize_os(cos)
             if dtype == "mobile":
@@ -1428,7 +1519,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     # T3 tool usage by name (time-boxed), with file-count fallbacks.
     att_dir = userdata_dir / "attachments"
     html_attachments = len(list(att_dir.glob("*.html"))) if att_dir.exists() else 0
-    tools = scan_tool_names(db, year_prefix, tool_scan_seconds)
+    tools = scan_tool_names(db, year, tool_scan_seconds, local_tz)
     if tools:
         t_done = tools["completed"]
         visualizations = html_attachments or int(t_done.get("html_render", 0))
@@ -1471,7 +1562,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     new_projects = 0
     if table_exists(cur, "projection_projects"):
         for (created,) in cur.execute("SELECT created_at FROM projection_projects"):
-            if year_prefix and created and not created.startswith(year_prefix):
+            if not in_local_year(created, year, local_tz):
                 continue
             new_projects += 1
 
@@ -1488,7 +1579,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     device_artifacts = len(list(device_dir.glob("*"))) if device_dir.exists() else 0
 
     # 8. Token usage across ALL harnesses
-    token_stats = extract_token_usage(userdata_dir, year, tz_offset, manifest_names)
+    token_stats = extract_token_usage(userdata_dir, year, local_tz, manifest_names)
 
     # Derived metrics
     total_threads = top_threads + subagent_threads
@@ -1606,7 +1697,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
               AND json_extract(payload_json, '$.createdBy') = 'user'
         """
         for ts_str, pjson in cur.execute(v2_msg_q):
-            if year_prefix and ts_str and not ts_str.startswith(year_prefix):
+            if not in_local_year(ts_str, year, local_tz):
                 continue
             try:
                 pj = json.loads(pjson) if pjson else {}
@@ -1631,7 +1722,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
         for ts_str, txt, att_json in cur.execute(
             "SELECT created_at, text, attachments_json FROM projection_thread_messages WHERE role = 'user'"
         ):
-            if year_prefix and ts_str and not ts_str.startswith(year_prefix):
+            if not in_local_year(ts_str, year, local_tz):
                 continue
             s = (txt or "").strip()
             has_att = bool(att_json and att_json not in ("[]", "null", ""))
@@ -1700,7 +1791,7 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
     for v in merged_list:
         m_dt = parse_iso(v.get("mergedAt"))
         if m_dt:
-            merge_days[datetime.fromtimestamp(m_dt.timestamp() + tz_offset * 3600.0, tz=timezone.utc).strftime("%Y-%m-%d")] += 1
+            merge_days[to_local(m_dt, local_tz).strftime("%Y-%m-%d")] += 1
     best_merge_day = None
     if merge_days:
         bd, bn = merge_days.most_common(1)[0]
@@ -1708,9 +1799,10 @@ def extract_wrapped(userdata_dir: Path, year: int | None = None, tool_scan_secon
 
     limit_months: Counter[str] = Counter()
     for ra in limit_windows:
-        if year_prefix and not ra.startswith(year_prefix):
+        if not in_local_year(ra, year, local_tz):
             continue
-        limit_months[ra[:7]] += 1
+        ldt = local_dt_for(ra, local_tz)
+        limit_months[ldt.strftime("%Y-%m") if ldt else ra[:7]] += 1
     limit_top = limit_months.most_common(1)[0] if limit_months else None
 
     result: dict[str, Any] = {

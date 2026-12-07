@@ -29,9 +29,10 @@ import subprocess
 import tempfile
 from datetime import date
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from build_wrapped_html import MILESTONES, TEMPLATE, _archetype, _origin_story, adapt, build_html, sanitize_notes
-from extract_wrapped import extract_wrapped, load_model_manifest, pretty_model
+from extract_wrapped import canonical_provider, extract_wrapped, load_model_manifest, pretty_model
 
 
 def test_casual_v2_only_user() -> None:
@@ -420,7 +421,7 @@ def test_scale_extremes_and_mobile_safety() -> None:
 
 def test_hours_graphics_tracking_and_entrances() -> None:
     # 11. The 24-hour chart on Rhythm, a graphic for every chapter, display type that never collides, rows that arrive whole.
-    data = json.loads(Path("wrapped_data.json").read_text(encoding="utf-8"))
+    data = json.loads(Path("examples/demo_data.json").read_text(encoding="utf-8"))
     hourly = adapt(data)["rhythm"]["hourly"]
     assert len(hourly) == 24 and all(isinstance(v, int) for v in hourly)
     assert hourly == [h["runs"] for h in sorted(data["rhythm"]["hourly"], key=lambda h: h["hour"])]
@@ -460,8 +461,8 @@ def _js_fn(name: str) -> str:
 
 
 def test_voice_month_view_and_chronotype() -> None:
-    # 12. Your prompts, Models by month, the chronotype chip, the Hands strip and the chrome snap
-    data = json.loads(Path("wrapped_data.json").read_text(encoding="utf-8"))
+    # 12. Your prompts, Models by month, the chronotype chip, the Hands strip and the chrome snap (uses checked-in demo fixture)
+    data = json.loads(Path("examples/demo_data.json").read_text(encoding="utf-8"))
     view = adapt(data)
     v = view["voice"]
     assert v["prompts"] == data["voice"]["prompts"] and v["median"] == data["voice"]["medianWords"] and v["style"] in ("One-liner", "Direct", "Detailed", "Spec writer")
@@ -490,7 +491,7 @@ def test_voice_month_view_and_chronotype() -> None:
     # months in calendar order, providers largest first, a short label, nothing for a single month
     ev = view["evo"]
     assert len(ev) == len(data["models"]["monthlyEvolution"]) >= 2
-    assert [e[0] for e in ev] == ["Oct", "Nov", "Dec"] and ev[1][1] == 16092 and ev[1][2][0] == ["Claude", 13808]
+    assert [e[0] for e in ev] == ["Oct", "Nov", "Dec"] and ev[1][1] == 2480 and ev[1][2][0] == ["Claude", 1420]
     shuffled = copy.deepcopy(data)
     shuffled["models"]["monthlyEvolution"].reverse()
     assert adapt(shuffled)["evo"] == ev
@@ -530,13 +531,13 @@ process.stdout.write(JSON.stringify(out));""" % json.dumps(view)
         out = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout)
         assert out["opts"] == ["By runs", "By tokens", "By month"] and out["optsNoTok"] == ["By runs", "By month"] and out["optsNoEvo"] == ["By runs", "By tokens"]
         assert out["evo"].count('class="ecol"') == 3 and "var(--R)" in out["evo"] and ">Oct<" in out["evo"] and ">Dec<" in out["evo"]
-        assert out["note"] == "Busiest month: Nov, with 16,092 runs."
+        assert out["note"] == "Busiest month: Nov, with 2,480 runs."
         assert out["chrono"] == ["Night owl · 28% of runs after 10 PM", "25% of runs after 10 PM", "", "Early bird", ""]
         assert out["when"] is True and out["tooFew"] is False
         vh = out["voice"]
         assert "Your prompt style" in vh and v["style"] + "." in vh and f"<b>{v['median']} words</b>" in vh and f"{v['prompts']:,} prompts this year." in vh
-        assert vh.count("<row>") == 5 and "<row>\u201cactually\u201d|462</row>" in vh and '<gx voice>' in vh
-        assert "<st>3,225 were questions</st>" in vh and "<st>755 came with images or files</st>" in vh and "<st>0.7% said \u201cplease\u201d or \u201cthanks\u201d</st>" in vh
+        assert vh.count("<row>") == 5 and "<row>\u201ctest\u201d|212</row>" in vh and "<row>\u201cactually\u201d|194</row>" in vh and '<gx voice>' in vh
+        assert "<st>1,120 were questions</st>" in vh and "<st>295 came with images or files</st>" in vh and "<st>6.4% said \u201cplease\u201d or \u201cthanks\u201d</st>" in vh
         assert "please\u201d or" not in out["rude"], "no politeness stat when there is none to report"
     print("PASS: test_voice_month_view_and_chronotype")
 
@@ -566,6 +567,73 @@ def test_dynamic_model_names() -> None:
     print("PASS: test_dynamic_model_names")
 
 
+def test_provider_family_normalization_and_dst_year_boundary() -> None:
+    # 14. Multiple provider installations merge to one family (including relay), historical DST applies per timestamp,
+    #     and New Year UTC timestamps are filtered by local year rather than raw UTC string prefix.
+    assert canonical_provider("codex", "codex:7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001") == "codex"
+    assert canonical_provider(None, "codex-7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001") == "codex"
+    assert canonical_provider(None, "claudeAgent:work") == "claudeAgent"
+
+    ny = ZoneInfo("America/New_York")
+    with tempfile.TemporaryDirectory() as tmp:
+        ud = Path(tmp)
+        db = sqlite3.connect(ud / "statev2.sqlite")
+        db.executescript(
+            """
+            CREATE TABLE projection_projects (
+                project_id TEXT PRIMARY KEY, title TEXT, workspace_root TEXT, created_at TEXT, deleted_at TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_threads (
+                thread_id TEXT PRIMARY KEY, project_id TEXT, title TEXT, default_provider TEXT,
+                provider_instance_id TEXT, created_at TEXT, payload_json TEXT, deleted_at TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_runs (
+                run_id TEXT PRIMARY KEY, thread_id TEXT, provider TEXT, provider_instance_id TEXT,
+                status TEXT, requested_at TEXT, completed_at TEXT, payload_json TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_subagents (
+                subagent_id TEXT PRIMARY KEY, thread_id TEXT, origin TEXT, provider TEXT,
+                provider_instance_id TEXT, started_at TEXT, run_id TEXT
+            );
+            INSERT INTO projection_projects VALUES ('p1', 'demo', '/tmp/demo', '2026-10-14T12:00:00Z', NULL);
+            INSERT INTO orchestration_v2_projection_threads VALUES
+                ('t1', 'p1', 'Main thread', 'codex', 'codex', '2026-10-15T03:30:00Z', '{"createdBy":"user","creationSource":"web"}', NULL),
+                ('t2', 'p1', 'Sub thread', 'codex', 'codex:7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001', '2026-12-01T04:30:00Z', '{"createdBy":"agent","lineage":{"relationshipToParent":"subagent","parentThreadId":"t1"}}', NULL);
+            -- 2026-01-01T03:00:00Z is 2025-12-31 10:00 PM EST -> must be excluded from 2026!
+            -- 2026-10-15T03:30:00Z is 2026-10-14 11:30 PM EDT (hour 23 in Oct)
+            -- 2026-12-01T04:30:00Z is 2026-11-30 11:30 PM EST (hour 23 in Dec)
+            -- 2027-01-01T03:00:00Z is 2026-12-31 10:00 PM EST -> must be INCLUDED in 2026!
+            INSERT INTO orchestration_v2_projection_runs VALUES
+                ('r_prev', 't1', 'codex', 'codex', 'completed', '2026-01-01T03:00:00Z', '2026-01-01T03:02:00Z', '{"modelSelection":{"model":"gpt-6.1-sol"}}'),
+                ('r_oct', 't1', 'codex', 'codex', 'completed', '2026-10-15T03:30:00Z', '2026-10-15T03:32:00Z', '{"modelSelection":{"model":"gpt-6.1-sol"}}'),
+                ('r_dec', 't2', 'codex', 'codex:7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001', 'completed', '2026-12-01T04:30:00Z', '2026-12-01T04:32:00Z', '{"modelSelection":{"model":"gpt-6.1-sol"}}'),
+                ('r_nye', 't1', 'codex', 'codex:7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001', 'completed', '2027-01-01T03:00:00Z', '2027-01-01T03:02:00Z', '{"modelSelection":{"model":"gpt-6.1-sol"}}');
+            -- Delegation between two Codex installations must stay within Codex (not cross-provider!)
+            INSERT INTO orchestration_v2_projection_subagents VALUES
+                ('s1', 't1', 'app_owned', 'codex', 'codex:7b2e19a0-4c11-4f90-a1b2-c3d4e5f60001', '2026-10-15T03:31:00Z', 'r_oct');
+            """
+        )
+        db.commit()
+        db.close()
+
+        data = extract_wrapped(ud, year=2026, tool_scan_seconds=0, local_tz=ny)
+        # 3 runs in local 2026 (r_prev excluded as local 2025; r_nye included as local 2026-12-31)
+        assert data["timeDilation"]["totalRuns"] == 3, f"Expected 3 local-2026 runs, got {data['timeDilation']['totalRuns']}"
+        # Both Codex installations merge into one Codex provider
+        assert [(p["name"], p["runs"]) for p in data["models"]["providers"]] == [("Codex", 3)]
+        assert [(m["provider"], m["runs"]) for m in data["models"]["topModels"]] == [("Codex", 3)]
+        # Delegation between the two Codex instances stays within Codex
+        assert data["relay"]["crossProviderCount"] == 0
+        assert data["relay"]["pairs"] == [{"from": "Codex", "to": "Codex", "count": 1, "crossProvider": False}]
+        # Both Oct EDT (03:30Z -> 23:30 EDT) and Dec EST (04:30Z -> 23:30 EST) land in local hour 23!
+        by_hour = {h["hour"]: h["runs"] for h in data["rhythm"]["hourly"]}
+        assert by_hour[23] == 2 and by_hour[22] == 1, f"DST/NYE hour bucketing wrong: { {k: v for k, v in by_hour.items() if v} }"
+        assert data["rhythm"]["peakHour"] == 23 and data["rhythm"]["peakHourLabel"] == "11 PM"
+        days = {d["date"] for d in data["heatmap"]["days"]}
+        assert days == {"2026-10-14", "2026-11-30", "2026-12-31"}, f"Unexpected local days: {days}"
+    print("PASS: test_provider_family_normalization_and_dst_year_boundary")
+
+
 if __name__ == "__main__":
     test_casual_v2_only_user()
     test_demo_and_guardrails()
@@ -580,4 +648,5 @@ if __name__ == "__main__":
     test_hours_graphics_tracking_and_entrances()
     test_voice_month_view_and_chronotype()
     test_dynamic_model_names()
+    test_provider_family_normalization_and_dst_year_boundary()
     print("ALL TESTS PASSED")
