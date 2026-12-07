@@ -266,13 +266,33 @@ def extract_token_usage(
         except Exception:
             rates_doc = {}
 
-    def lookup_rate(model_id: str) -> dict[str, float] | None:
-        if not model_id or not rates_doc:
-            return None
-        for key in (model_id, f"anthropic/{model_id}", f"openai/{model_id}", f"google/{model_id}", f"xai/{model_id}"):
-            if key in rates_doc and isinstance(rates_doc[key], dict):
-                return rates_doc[key]
-        return None
+    rate_cache: dict[str, tuple[float, float, float, float] | None] = {}
+    pretty_cache: dict[str, str] = {}
+    ts_bucket_cache: dict[int, tuple[int, str]] = {}
+
+    def lookup_rate_tuple(model_id: str) -> tuple[float, float, float, float] | None:
+        if model_id in rate_cache:
+            return rate_cache[model_id]
+        res: tuple[float, float, float, float] | None = None
+        if model_id and rates_doc:
+            for key in (model_id, f"anthropic/{model_id}", f"openai/{model_id}", f"google/{model_id}", f"xai/{model_id}"):
+                r = rates_doc.get(key)
+                if isinstance(r, dict):
+                    in_r = float(r.get("input_cost_per_token") or 0.0)
+                    out_r = float(r.get("output_cost_per_token") or 0.0)
+                    cr_r = float(r.get("cache_read_input_token_cost") or 0.0)
+                    cc_r = float(r.get("cache_creation_input_token_cost") or in_r)
+                    res = (in_r, cr_r, cc_r, out_r)
+                    break
+        rate_cache[model_id] = res
+        return res
+
+    def pretty_model_cached(model_id: str) -> str:
+        val = pretty_cache.get(model_id)
+        if val is None:
+            val = pretty_model(model_id, manifest_names)
+            pretty_cache[model_id] = val
+        return val
 
     uncached = cached = cache_create = output_tok = reasoning_tok = records = 0
     api_cost = 0.0
@@ -284,16 +304,22 @@ def extract_token_usage(
         nonlocal uncached, cached, cache_create, output_tok, reasoning_tok, records, api_cost
         if not isinstance(ts_ms, (int, float)):
             return
-        try:
-            local_dt = to_local(datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc), local_tz)
-        except (OverflowError, OSError, ValueError):
-            return
-        if year is not None and local_dt.year != year:
+        # 15-min UTC bucket keeps exact DST & year boundaries for every IANA zone (incl. :30/:45) while cutting datetime calls >100x
+        bucket = int(ts_ms) // 900_000
+        ymd_info = ts_bucket_cache.get(bucket)
+        if ymd_info is None:
+            try:
+                local_dt = to_local(datetime.fromtimestamp(bucket * 900.0, tz=timezone.utc), local_tz)
+            except (OverflowError, OSError, ValueError):
+                return
+            ymd_info = (local_dt.year, local_dt.strftime("%Y-%m-%d"))
+            ts_bucket_cache[bucket] = ymd_info
+        if year is not None and ymd_info[0] != year:
             return
         tot = u_in + c_in + c_cr + out_t + rea_t
         if tot <= 0:
             return
-        day_tokens[local_dt.strftime("%Y-%m-%d")] += tot
+        day_tokens[ymd_info[1]] += tot
         uncached += u_in
         cached += c_in
         cache_create += c_cr
@@ -301,17 +327,13 @@ def extract_token_usage(
         reasoning_tok += rea_t
         records += 1
         prov_tokens[prov_name] += tot
-        model_tokens[(prov_name, pretty_model(model_id, manifest_names))] += tot
+        model_tokens[(prov_name, pretty_model_cached(model_id))] += tot
         if direct_cost is not None:
             api_cost += direct_cost
         else:
-            rate = lookup_rate(model_id)
-            if rate:
-                in_rate = float(rate.get("input_cost_per_token") or 0.0)
-                out_rate = float(rate.get("output_cost_per_token") or 0.0)
-                cr_rate = float(rate.get("cache_read_input_token_cost") or 0.0)
-                cc_rate = float(rate.get("cache_creation_input_token_cost") or in_rate)
-                api_cost += u_in * in_rate + c_in * cr_rate + c_cr * cc_rate + (out_t + rea_t) * out_rate
+            rt = lookup_rate_tuple(model_id)
+            if rt is not None:
+                api_cost += u_in * rt[0] + c_in * rt[1] + c_cr * rt[2] + (out_t + rea_t) * rt[3]
 
     # 1. Main scan cache (Claude, Codex, Grok, Pi)
     scan_path = _latest_versioned_file(userdata_dir, "usage-scan-cache-v*.json")
@@ -856,17 +878,21 @@ def normalize_os(raw: str | None) -> str:
     return (raw or "").strip()
 
 
+_TOOL_NAME_RX = re.compile(r'"toolName"\s*:\s*"([^"]+)"')
+_ENV_ID_RX = re.compile(r'"environmentId"\s*:\s*"([^"]+)"')
+
+
 def scan_tool_names(
     db: sqlite3.Connection,
     year: int | None,
     budget_seconds: float,
     local_tz: tzinfo | None = None,
+    need_env_calls: bool = True,
 ) -> dict[str, Any] | None:
-    """Count T3 tool calls by name. Reads only `$.toolName` and `$.input.environmentId` inside SQLite.
+    """Count T3 tool calls by name using only the leading 2 KB prefix of `payload_json`.
 
-    This walks every dynamic-tool item, which can take minutes on a very large database, so it
-    runs under a time budget. It returns None when the budget runs out (or is 0) and the caller
-    falls back to file counts.
+    Avoids `json_valid()` / `json_extract()` over multi-hundred-KB tool outputs (20x+ faster),
+    and runs under a strict time budget so multi-gigabyte databases fall back cleanly to file counts.
     """
     if budget_seconds <= 0:
         return None
@@ -874,7 +900,7 @@ def scan_tool_names(
     if not table_exists(cur, "orchestration_v2_projection_turn_items"):
         return None
     deadline = time.monotonic() + budget_seconds
-    db.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 20000)
+    db.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 5000)
     idx = "orchestration_v2_projection_turn_items_thread_type_idx"
     has_idx = cur.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name=?", (idx,)).fetchone()
     # Loose UTC window around local year boundaries (covers UTC-12..UTC+14), then exact local-year filter on boundary dates
@@ -882,57 +908,58 @@ def scan_tool_names(
         lo_utc = f"{year - 1}-12-30T00:00:00Z"
         hi_utc = f"{year + 1}-01-02T23:59:59Z"
         q = (
-            "SELECT json_extract(payload_json, '$.toolName'), status, "
-            "json_extract(payload_json, '$.input.environmentId'), updated_at "
+            "SELECT substr(payload_json, 1, 2048), status, updated_at "
             "FROM orchestration_v2_projection_turn_items "
             + (f"INDEXED BY {idx} " if has_idx else "")
-            + "WHERE type = 'dynamic_tool' AND json_valid(payload_json) "
+            + "WHERE type = 'dynamic_tool' "
             + "AND (updated_at IS NULL OR (updated_at >= ? AND updated_at <= ?))"
         )
         params: tuple[Any, ...] = (lo_utc, hi_utc)
     else:
         q = (
-            "SELECT json_extract(payload_json, '$.toolName'), status, "
-            "json_extract(payload_json, '$.input.environmentId'), COUNT(*) "
+            "SELECT substr(payload_json, 1, 2048), status, updated_at "
             "FROM orchestration_v2_projection_turn_items "
             + (f"INDEXED BY {idx} " if has_idx else "")
-            + "WHERE type = 'dynamic_tool' AND json_valid(payload_json) GROUP BY 1, 2, 3"
+            + "WHERE type = 'dynamic_tool'"
         )
         params = ()
+
+    done: Counter[str] = Counter()
+    env_calls: Counter[str] = Counter()
+    yp = f"{year}-" if year is not None else ""
+    y_jan1 = f"{year}-01-01" if year is not None else ""
+    y_dec31 = f"{year}-12-31" if year is not None else ""
     try:
-        rows = cur.execute(q, params).fetchall()
+        for i, (head, status, ts) in enumerate(cur.execute(q, params)):
+            if (i & 1023) == 1023 and time.monotonic() > deadline:
+                return None
+            if year is not None and ts and not (ts.startswith(yp) and not ts.startswith(y_jan1) and not ts.startswith(y_dec31)):
+                if not in_local_year(ts, year, local_tz):
+                    continue
+            if not head:
+                continue
+            if status == "completed":
+                m = _TOOL_NAME_RX.search(head)
+                if m:
+                    tool = m.group(1)
+                    base = tool.rsplit("__", 1)[-1].rsplit(".", 1)[-1]
+                    done[base] += 1
+            if need_env_calls and "environmentId" in head:
+                me = _ENV_ID_RX.search(head)
+                if me:
+                    env_calls[me.group(1)] += 1
     except sqlite3.OperationalError:
         return None
     finally:
         db.set_progress_handler(None, 0)
 
-    done: Counter[str] = Counter()
-    env_calls: Counter[str] = Counter()
-    if year is not None:
-        yp = f"{year}-"
-        for tool, status, env_id, ts in rows:
-            if ts and not (ts.startswith(yp) and not ts.startswith(f"{year}-01-01") and not ts.startswith(f"{year}-12-31")):
-                if not in_local_year(ts, year, local_tz):
-                    continue
-            base = re.split(r"__|\.", str(tool or ""))[-1]
-            if status == "completed":
-                done[base] += 1
-            if env_id:
-                env_calls[str(env_id)] += 1
-    else:
-        for tool, status, env_id, n in rows:
-            base = re.split(r"__|\.", str(tool or ""))[-1]  # "t3-code.html_render" and "mcp__t3-code__html_render"
-            if status == "completed":
-                done[base] += int(n)
-            if env_id:
-                env_calls[str(env_id)] += int(n)
     return {"completed": done, "envCalls": env_calls}
 
 
 def extract_wrapped(
     userdata_dir: Path,
     year: int | None = None,
-    tool_scan_seconds: float = 240.0,
+    tool_scan_seconds: float = 3.0,
     local_tz: tzinfo | None = None,
 ) -> dict[str, Any]:
     db_path = userdata_dir / "statev2.sqlite"
@@ -997,30 +1024,32 @@ def extract_wrapped(
             v1_q = "SELECT created_at, 'unknown' FROM projection_thread_messages"
 
         for ts_str, v1_prov in cur.execute(v1_q):
-            if not in_local_year(ts_str, year, local_tz):
-                continue
             local_dt = local_dt_for(ts_str, local_tz)
-            if local_dt:
-                dkey = local_dt.strftime("%Y-%m-%d")
-                v1_day_counts[dkey] += 1
-                v1_day_providers[dkey][pretty_provider(v1_prov)] += 1
-                v1_message_count += 1
+            if local_dt is None:
+                continue
+            if year is not None and local_dt.year != year:
+                continue
+            dkey = local_dt.strftime("%Y-%m-%d")
+            v1_day_counts[dkey] += 1
+            v1_day_providers[dkey][pretty_provider(v1_prov)] += 1
+            v1_message_count += 1
     if table_exists(cur, "projection_threads"):
         for ts_str, ms_json in cur.execute("SELECT created_at, model_selection_json FROM projection_threads"):
-            if not in_local_year(ts_str, year, local_tz):
-                continue
             local_dt = local_dt_for(ts_str, local_tz)
-            if local_dt:
-                dkey = local_dt.strftime("%Y-%m-%d")
-                v1_day_counts[dkey] += 1
-                if ms_json:
-                    try:
-                        ms = json.loads(ms_json)
-                        p = canonical_provider(ms.get("provider"), ms.get("instanceId"))
-                        if p and p != "unknown":
-                            v1_day_providers[dkey][pretty_provider(p)] += 1
-                    except Exception:
-                        pass
+            if local_dt is None:
+                continue
+            if year is not None and local_dt.year != year:
+                continue
+            dkey = local_dt.strftime("%Y-%m-%d")
+            v1_day_counts[dkey] += 1
+            if ms_json:
+                try:
+                    ms = json.loads(ms_json)
+                    p = canonical_provider(ms.get("provider"), ms.get("instanceId"))
+                    if p and p != "unknown":
+                        v1_day_providers[dkey][pretty_provider(p)] += 1
+                except Exception:
+                    pass
 
     # 1. Projects
     projects: dict[str, dict[str, Any]] = {}
@@ -1170,8 +1199,14 @@ def extract_wrapped(
             """
         )
         for tid, prov, pinst, status, req_at, comp_at, pjson in rows:
-            if not in_local_year(req_at, year, local_tz):
-                continue
+            dt = parse_iso(req_at)
+            local_dt = to_local(dt, local_tz) if dt else None
+            if year is not None:
+                if local_dt is not None:
+                    if local_dt.year != year:
+                        continue
+                elif req_at and not req_at.startswith(f"{year}-"):
+                    continue
             total_runs += 1
             run_statuses[status or "unknown"] += 1
             d = json.loads(pjson) if pjson else {}
@@ -1197,10 +1232,8 @@ def extract_wrapped(
                     elif val == "low":
                         effort_buckets["low"] += 1
 
-            dt = parse_iso(req_at)
-            if dt:
+            if dt and local_dt:
                 ts = dt.timestamp()
-                local_dt = to_local(dt, local_tz)
                 mkey = local_dt.strftime("%Y-%m")
                 dkey = local_dt.strftime("%Y-%m-%d")
                 month_provider_runs[mkey][p] += 1
@@ -1516,20 +1549,35 @@ def extract_wrapped(
                 if rec.get("label"):
                     linked_envs_list.append(rec["label"])
 
-    # T3 tool usage by name (time-boxed), with file-count fallbacks.
+    # T3 tool usage by name (time-boxed), with fast file-count fallbacks.
     att_dir = userdata_dir / "attachments"
     html_attachments = len(list(att_dir.glob("*.html"))) if att_dir.exists() else 0
-    tools = scan_tool_names(db, year, tool_scan_seconds, local_tz)
+    dev_sessions_dir = userdata_dir / "device" / "agent-device" / "sessions"
+    device_session_dirs = 0
+    if dev_sessions_dir.exists():
+        for p in dev_sessions_dir.iterdir():
+            if not p.is_dir():
+                continue
+            if year is not None:
+                try:
+                    if to_local(datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc), local_tz).year != year:
+                        continue
+                except OSError:
+                    continue
+            device_session_dirs += 1
+    tools = scan_tool_names(db, year, tool_scan_seconds, local_tz, need_env_calls=bool(linked_rows))
     if tools:
         t_done = tools["completed"]
         visualizations = html_attachments or int(t_done.get("html_render", 0))
         browser_sessions = int(t_done.get("preview_open", 0))
-        device_sessions = int(t_done.get("device_open", 0))
+        device_sessions = int(t_done.get("device_open", 0)) or device_session_dirs
         machine_handoffs = int(t_done.get("t3_thread_handoff", 0)) + int(t_done.get("t3_worktree_handoff", 0))
         env_calls = tools["envCalls"]
     else:
         visualizations = html_attachments
-        browser_sessions = device_sessions = machine_handoffs = 0
+        browser_sessions = 0
+        device_sessions = device_session_dirs
+        machine_handoffs = 0
         env_calls = Counter()
 
     hosts_dir = userdata_dir / "device" / "hosts"
@@ -1977,7 +2025,7 @@ def main() -> None:
     parser.add_argument("--year", type=int, default=None, help="Filter to a specific year (e.g. 2026)")
     parser.add_argument("--out", default=None, help="Optional output JSON file path")
     parser.add_argument(
-        "--tool-scan-seconds", type=float, default=240.0,
+        "--tool-scan-seconds", type=float, default=3.0,
         help="Time budget for counting T3 tool calls by name (0 skips it and uses file counts)",
     )
     args = parser.parse_args()

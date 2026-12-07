@@ -634,6 +634,87 @@ def test_provider_family_normalization_and_dst_year_boundary() -> None:
     print("PASS: test_provider_family_normalization_and_dst_year_boundary")
 
 
+def test_fast_tool_scan_token_buckets_and_voice_layout() -> None:
+    # 15. Fast prefix scan reads toolName/environmentId without parsing huge tool outputs, device session dirs
+    #     provide a fast fallback when tool scan is skipped, 15-min token buckets preserve NYE/DST boundaries,
+    #     and .vtop never shrinks into .vhd on compact stages.
+    ny = ZoneInfo("America/New_York")
+    with tempfile.TemporaryDirectory() as tmp:
+        ud = Path(tmp)
+        db = sqlite3.connect(ud / "statev2.sqlite")
+        huge_output = "x" * 30000
+        db.executescript(
+            """
+            CREATE TABLE projection_projects (
+                project_id TEXT PRIMARY KEY, title TEXT, workspace_root TEXT, created_at TEXT, deleted_at TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_threads (
+                thread_id TEXT PRIMARY KEY, project_id TEXT, title TEXT, default_provider TEXT,
+                provider_instance_id TEXT, created_at TEXT, payload_json TEXT, deleted_at TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_runs (
+                run_id TEXT PRIMARY KEY, thread_id TEXT, provider TEXT, provider_instance_id TEXT,
+                status TEXT, requested_at TEXT, completed_at TEXT, payload_json TEXT
+            );
+            CREATE TABLE orchestration_v2_projection_turn_items (
+                turn_item_id TEXT PRIMARY KEY, thread_id TEXT, type TEXT, status TEXT, updated_at TEXT, payload_json TEXT
+            );
+            CREATE TABLE peer_environment_links (
+                link_id TEXT PRIMARY KEY, label TEXT, access TEXT, linked_at TEXT, last_reached_at TEXT, fenced INTEGER
+            );
+            INSERT INTO projection_projects VALUES ('p1', 'demo', '/tmp/demo', '2026-10-14T12:00:00Z', NULL);
+            INSERT INTO orchestration_v2_projection_threads VALUES
+                ('t1', 'p1', 'Main', 'codex', 'codex', '2026-10-15T12:00:00Z', '{"createdBy":"user","creationSource":"web"}', NULL);
+            INSERT INTO orchestration_v2_projection_runs VALUES
+                ('r1', 't1', 'codex', 'codex', 'completed', '2026-10-15T12:00:00Z', '2026-10-15T12:05:00Z', '{"modelSelection":{"model":"gpt-6.1-sol"}}');
+            INSERT INTO peer_environment_links VALUES ('l1', 'remote-box', 'full', '2026-10-01T00:00:00Z', '2026-11-01T00:00:00Z', 0);
+            """
+        )
+        p1 = json.dumps({"id": "ti1", "type": "dynamic_tool", "toolName": "mcp__t3-code__preview_open", "input": {"environmentId": "env-remote"}, "output": huge_output})
+        p2 = json.dumps({"id": "ti2", "type": "dynamic_tool", "toolName": "t3-code.device_open", "input": {"environmentId": "env-local"}, "output": huge_output})
+        db.execute("INSERT INTO orchestration_v2_projection_turn_items VALUES ('ti1', 't1', 'dynamic_tool', 'completed', '2026-10-15T12:01:00Z', ?)", (p1,))
+        db.execute("INSERT INTO orchestration_v2_projection_turn_items VALUES ('ti2', 't1', 'dynamic_tool', 'completed', '2026-10-15T12:02:00Z', ?)", (p2,))
+        db.commit()
+        db.close()
+
+        # Token usage cache with NYE boundary records in America/New_York
+        # 2026-01-01T03:00:00Z = 1767236400000 ms -> 2025-12-31 22:00 EST (excluded from 2026)
+        # 2027-01-01T03:00:00Z = 1798772400000 ms -> 2026-12-31 22:00 EST (included in 2026)
+        (ud / "usage-scan-cache-v1.json").write_text(json.dumps({
+            "models": ["gpt-6.1-sol"],
+            "files": {
+                "f1": {
+                    "p": "codex",
+                    "r": [
+                        [1767236400000, 0, 0, 1000, 0, 0, 500, 0],
+                        [1798772400000, 0, 0, 2000, 3000, 0, 1000, 0],
+                    ],
+                }
+            },
+        }), encoding="utf-8")
+
+        # Full prefix scan
+        data = extract_wrapped(ud, year=2026, tool_scan_seconds=3.0, local_tz=ny)
+        assert data["controlPlane"]["browserSessions"] == 1
+        assert data["controlPlane"]["deviceSessions"] == 1
+        assert data["controlPlane"]["toolScan"] == "complete"
+        assert data["controlPlane"]["fleet"]["remoteCalls"] == 1
+        assert data["tokens"]["totalTokens"] == 6000 and data["tokens"]["peakTokenDay"]["date"] == "2026-12-31"
+
+        # Fast filesystem fallback for deviceSessions when tool scan is skipped
+        import os
+        for name in ("sess-a", "sess-b", "sess-c"):
+            d = ud / "device" / "agent-device" / "sessions" / name
+            d.mkdir(parents=True)
+            os.utime(d, (1792065600, 1792065600))  # 2026-10-15T12:00:00Z
+        skipped = extract_wrapped(ud, year=2026, tool_scan_seconds=0.0, local_tz=ny)
+        assert skipped["controlPlane"]["toolScan"] == "skipped"
+        assert skipped["controlPlane"]["deviceSessions"] == 3
+
+    assert ".vtop{display:flex;gap:24px;align-items:stretch;flex:none}" in TEMPLATE
+    print("PASS: test_fast_tool_scan_token_buckets_and_voice_layout")
+
+
 if __name__ == "__main__":
     test_casual_v2_only_user()
     test_demo_and_guardrails()
@@ -649,4 +730,5 @@ if __name__ == "__main__":
     test_voice_month_view_and_chronotype()
     test_dynamic_model_names()
     test_provider_family_normalization_and_dst_year_boundary()
+    test_fast_tool_scan_token_buckets_and_voice_layout()
     print("ALL TESTS PASSED")

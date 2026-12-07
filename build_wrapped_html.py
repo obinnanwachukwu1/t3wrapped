@@ -505,21 +505,23 @@ html,body{margin:0;padding:0;background:transparent}
 @container (max-width:560px){.ecols{gap:8px}.evo.many .ecols{gap:3px}.ebx b,.evo.many .ecol>span{font-size:10.5px}.evo.many .ebx b{font-size:9.5px;letter-spacing:-.02em}.ekey{gap:5px 12px;font-size:11.5px}}
 
 /* your prompts: the style word, a typical prompt in a bubble, the words you used most */
-.vtop{display:flex;gap:28px;align-items:stretch;flex:1 1 auto;min-height:0}
+.vtop{display:flex;gap:24px;align-items:stretch;flex:none}
 .vl{flex:none;max-width:54%;min-width:0;display:flex;flex-direction:column}
-.s-voice .n.word{font-size:min(15cqw,19cqh);letter-spacing:-.03em;color:var(--ac);margin:2px 0 10px}
-.s-voice .vtop .gx{flex:1 1 0;max-height:240px;margin:0;align-self:stretch;min-width:0}
+.s-voice .kick{margin-bottom:4px}
+.s-voice .n.word{font-size:min(12.5cqw,15cqh);letter-spacing:-.03em;color:var(--ac);margin:2px 0 8px}
+.s-voice .vtop .gx{flex:1 1 0;min-height:0;max-height:176px;margin:0;align-self:stretch;min-width:0}
 .s-voice .vtop .gx svg{top:4px;height:calc(100% - 8px)}
 .gx .vcur{animation:vblink 1.06s linear calc(var(--d) + var(--in,0s)) 4 backwards}
 .settled .gx .vcur{animation:none}
 @keyframes vblink{0%,49%{opacity:0}50%,100%{opacity:1}}
-.vhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:-.01em;line-height:1;margin-top:14px;flex:none}
-.s-voice .frows{margin-top:7px;flex:none}
-.s-voice .frow{padding:6px 0 5px}.s-voice .frow b{font-size:clamp(16px,2.8cqw,20px)}.s-voice .fbar{height:14px}
+.vhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:-.01em;line-height:1;margin-top:12px;flex:none}
+.s-voice .frows{margin-top:6px;flex:none}
+.s-voice .frow{padding:5px 0 4px}.s-voice .frow b{font-size:clamp(15px,2.4cqw,19px)}.s-voice .fbar{height:13px}
 .s-voice .frow span.v{min-width:56px}
-.s-voice .strip{--sn:3;margin-top:14px}
-@container (max-width:560px){.vtop{flex-direction:column;gap:6px}.vl{max-width:none}.s-voice .n.word{font-size:20cqw;margin-bottom:8px}
-  .s-voice .vtop .gx{min-height:0}.s-voice .frow{padding:5px 0 4px}.s-voice .fbar{height:12px}.vhd{margin-top:8px}.s-voice .strip{margin-top:10px}}
+.s-voice .strip{--sn:3;margin-top:auto;padding-top:10px}
+@container (max-height:560px){.s-voice .n.word{font-size:min(11.5cqw,13.5cqh);margin:2px 0 6px}.vhd{margin-top:8px}.s-voice .frow{padding:4px 0 3px}.s-voice .fbar{height:11px}.s-voice .strip{padding-top:8px}}
+@container (max-width:560px){.vtop{flex-direction:column;gap:6px}.vl{max-width:none}.s-voice .n.word{font-size:18cqw;margin-bottom:4px}
+  .s-voice .vtop .gx{flex:none;height:88px;max-height:88px}.s-voice .frow{padding:4px 0 3px}.s-voice .fbar{height:11px}.vhd{margin-top:8px}.s-voice .strip{padding-top:8px}}
 
 /* 9 shipping */
 .s-ship .hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
