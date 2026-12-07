@@ -712,6 +712,9 @@ def test_fast_tool_scan_token_buckets_and_voice_layout() -> None:
         assert skipped["controlPlane"]["deviceSessions"] == 3
 
     assert ".vtop{display:flex;gap:24px;align-items:stretch;flex:none}" in TEMPLATE
+    assert 'box.classList.toggle("few",mode!=="month"&&modelList().length<=3)' in TEMPLATE
+    assert ".s-del .B .h,.s-del .B .n{max-width:calc(100% - 154px)}" in TEMPLATE
+    assert "@container (max-height:555px) and (max-width:560px)" in TEMPLATE
     print("PASS: test_fast_tool_scan_token_buckets_and_voice_layout")
 
 
