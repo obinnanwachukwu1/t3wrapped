@@ -383,7 +383,7 @@ def test_brand_cover_and_hero_marks() -> None:
     node = shutil.which("node")
     if node:  # every mark stays inside the 258 x 132 window (bleeding off an edge is allowed) and no two look alike
         js = (
-            "var D={peak:{n:39,time:'11:49 AM'},fleet:null,connect:{devices:[['iPhone','iOS'],['Windows PC','Windows'],['iPad','iOS'],['Mac browser','macOS']],count:4},marathons:[['t',4674]]};"
+            "var D={peak:{n:14,time:'8:42 PM'},fleet:null,connect:{devices:[['iPhone','iOS'],['Windows PC','Windows'],['iPad','iOS'],['Mac browser','macOS']],count:4},marathons:[['t',140]]};"
             + hero_src
             + ";var out={};['swarm','relay','fleet','connect','pocket','clock','hands','ship','craft','solo'].forEach(function(a){out[a]=hero(a);});"
             + "process.stdout.write(JSON.stringify(out));"

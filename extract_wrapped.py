@@ -966,7 +966,7 @@ def extract_wrapped(
     if not db_path.exists():
         raise FileNotFoundError(f"T3 Code database not found at {db_path}")
 
-    uri = f"file:{db_path.as_posix()}?mode=ro"
+    uri = f"{db_path.resolve().as_uri()}?mode=ro"
     db = sqlite3.connect(uri, uri=True)
     cur = db.cursor()
     manifest_names = load_model_manifest(userdata_dir)
