@@ -1,0 +1,20 @@
+# Local Wrapped outputs and personal data (never commit)
+wrapped_data.json
+notes.json
+wrapped_preview.html
+wrapped.html
+
+# Internal design / verification scratch
+variants/
+references/
+capture_variants.mjs
+provider_icons.json
+COUNCIL_VERDICT.md
+COUNCIL_AND_USER_SYNTHESIS.md
+SPOTIFY_MOTION_BRIEF.md
+FINAL_BLUEPRINT.md
+RESEARCH.md
+*.png
+*.mp4
+__pycache__/
+.DS_Store

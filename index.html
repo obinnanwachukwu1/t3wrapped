@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>t3wrapped — unofficial community skill for T3 Code</title>
+<meta name="description" content="Unofficial community skill for T3 Code. Paste this repo URL into T3 Code to generate an interactive, 100% local year-in-review rendered natively inline.">
+<style>
+  :root {
+    --ink: #0d0f12;
+    --paper: #f4f5f7;
+    --cobalt: #2b5cff;
+    --lime: #c5f82a;
+    --muted: #5a6270;
+    --border: rgba(13, 15, 18, 0.12);
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 36px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; gap: 12px; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--lime);
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .hero {
+    background: var(--ink);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .hero h1 { font-size: clamp(30px, 5.2vw, 48px); line-height: 1.03; letter-spacing: -0.04em; font-weight: 800; max-width: 16ch; }
+  .hero p { font-size: 15.5px; color: rgba(255, 255, 255, 0.78); max-width: 56ch; }
+
+  .prompt-box {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .prompt-text { font-family: var(--mono); font-size: 13px; color: var(--lime); word-break: break-word; }
+
+  .btn {
+    appearance: none;
+    border: 0;
+    border-radius: 9px;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .links-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+  .links-row a { color: rgba(255, 255, 255, 0.85); text-decoration: underline; text-underline-offset: 3px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .card h2 { font-size: 15.5px; font-weight: 750; letter-spacing: -0.02em; }
+  .card p { font-size: 13.5px; color: var(--muted); }
+
+  .privacy {
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    box-shadow: 4px 4px 0 var(--ink);
+    font-size: 13.5px;
+  }
+
+  footer { font-size: 12.5px; color: var(--muted); }
+
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } .hero { padding: 24px 18px; } }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span>t3wrapped</span>
+      <span class="badge">UNOFFICIAL COMMUNITY SKILL · 100% LOCAL</span>
+    </header>
+
+    <section class="hero">
+      <h1>Your year in T3 Code, built by your own agent.</h1>
+      <p>
+        Paste this repository into a T3 Code thread. Your agent reads the plain <code>SKILL.md</code>
+        instructions, runs the auditable local read-only extractor, adds short bespoke liner notes,
+        and renders an interactive story deck inline via T3 Code's native visualizer.
+      </p>
+
+      <div class="prompt-box">
+        <code class="prompt-text" id="promptText">Read SKILL.md from this repo and build my t3wrapped 2026</code>
+        <button class="btn" id="copyBtn" type="button">Copy prompt</button>
+      </div>
+
+      <div class="links-row">
+        <a href="./SKILL.md">Read SKILL.md</a>
+        <a href="./extract_wrapped.py">Audit extract_wrapped.py</a>
+        <a href="./build_wrapped_html.py">Audit build_wrapped_html.py</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Cross-provider relay</h2>
+        <p>Track which frontier harness delegated to which rival model mid-workflow — Claude, Codex, Antigravity, Cursor, and OpenCode — plus how your mix shifted month by month.</p>
+      </article>
+      <article class="card">
+        <h2>Tokens, rhythm & time dilation</h2>
+        <p>Unified multi-harness token volume, prompt cache hit rate, 24-hour coding clock, agent compute hours, and your exact peak simultaneous agents.</p>
+      </article>
+      <article class="card">
+        <h2>Prompt style & B-sides</h2>
+        <p>Median prompt length and cue-word habits, reasoning effort dial, shell commands, tool recovery rate, and agent-driven browser or device sessions.</p>
+      </article>
+      <article class="card">
+        <h2>Safe-to-share PNG exports</h2>
+        <p>One-click Safe to share masks private repo, project, and thread names — export any individual slide or your 1080×1350 collectible card as a PNG locally.</p>
+      </article>
+    </section>
+
+    <section class="privacy">
+      <strong>No npx black boxes. No uploads. No UA sniffing.</strong>
+      <div style="color: var(--muted); margin-top: 4px;">
+        Everything is plain readable Python and Markdown. Extraction opens <code>~/.t3/userdata/statev2.sqlite</code> in <code>?mode=ro</code>, never reads secrets or exports raw message text, and serves identical files to humans and agents.
+      </div>
+    </section>
+
+    <footer>Unofficial community project. Not affiliated with Ping Labs or T3 Code.</footer>
+  </main>
+
+  <script>
+    const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "https://github.com/obinnanwachukwu1/t3wrapped/blob/main";
+    const promptStr = `Read ${origin}/SKILL.md and build my t3wrapped 2026`;
+    document.getElementById("promptText").textContent = promptStr;
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(promptStr);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied";
+      setTimeout(() => (btn.textContent = "Copy prompt"), 1600);
+    });
+  </script>
+</body>
+</html>

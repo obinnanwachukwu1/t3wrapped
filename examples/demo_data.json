@@ -1,0 +1,1525 @@
+{
+  "year": 2026,
+  "generatedAt": "2026-12-06T00:00:00+00:00",
+  "timeDilation": {
+    "computeHours": 642.5,
+    "computeDays": 26.8,
+    "totalRuns": 4820,
+    "timedRuns": 4790,
+    "activeDays": 112,
+    "v2ActiveDays": 68,
+    "v1Messages": 1420,
+    "avgAgentHoursPerActiveDay": 9.4,
+    "timeDilationFactor": 0.39,
+    "firstThreadAt": "2026-04-12T16:20:00Z",
+    "medianRunSeconds": 74,
+    "p90RunMinutes": 14.2,
+    "longestRunHours": 11.6
+  },
+  "origin": {
+    "available": true,
+    "firstSeenAt": "2026-04-12T16:20:00Z",
+    "firstSeenIsoDay": "2026-04-12",
+    "firstSeenLabel": "Apr 12, 2026",
+    "daysOnT3": 238,
+    "daysAfterLaunch": 42,
+    "lifespanCoveragePct": 85.0,
+    "joinPosPct": 15.0,
+    "cohort": "Pre-Mobile Veteran",
+    "cohortCopy": "Building in T3 Code before T3 Connect mobile existed.",
+    "badges": [
+      "Pre-Mobile",
+      "Pre-Orchestrator V2",
+      "V2 Nightly Tester",
+      "v0.1.14"
+    ],
+    "firstProject": "canvas-engine",
+    "currentVersion": "0.1.14",
+    "milestones": [
+      {
+        "date": "2026-03-01",
+        "shortDate": "Mar 1",
+        "label": "v0.0.0-alpha.1",
+        "desc": "First public alpha",
+        "posPct": 2.0,
+        "witnessed": false
+      },
+      {
+        "date": "2026-04-14",
+        "shortDate": "Apr 14",
+        "label": "Nightlies",
+        "desc": "Nightly channel opens",
+        "posPct": 15.7,
+        "witnessed": true
+      },
+      {
+        "date": "2026-07-14",
+        "shortDate": "Jul 14",
+        "label": "T3 Connect",
+        "desc": "Remote & mobile sessions",
+        "posPct": 48.2,
+        "witnessed": true
+      },
+      {
+        "date": "2026-10-03",
+        "shortDate": "Oct 3",
+        "label": "V2 Nightly",
+        "desc": "Orchestrator V2 migration",
+        "posPct": 77.1,
+        "witnessed": true
+      },
+      {
+        "date": "2026-10-15",
+        "shortDate": "Oct 15",
+        "label": "v0.1.0",
+        "desc": "Stable V2 & cross-harness",
+        "posPct": 81.4,
+        "witnessed": true
+      }
+    ]
+  },
+  "heatmap": {
+    "days": [
+      {
+        "date": "2026-04-12",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-13",
+        "count": 9,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-14",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-16",
+        "count": 15,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-19",
+        "count": 18,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-21",
+        "count": 21,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-22",
+        "count": 24,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-25",
+        "count": 27,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-04-28",
+        "count": 30,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-01",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-02",
+        "count": 9,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-04",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-07",
+        "count": 15,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-10",
+        "count": 18,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-11",
+        "count": 21,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-12",
+        "count": 24,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-13",
+        "count": 27,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-16",
+        "count": 30,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-19",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-21",
+        "count": 9,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-22",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-05-31",
+        "count": 15,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-01",
+        "count": 18,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-10",
+        "count": 21,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-11",
+        "count": 24,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-20",
+        "count": 27,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-21",
+        "count": 30,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-06-30",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-01",
+        "count": 9,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-10",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-11",
+        "count": 15,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-20",
+        "count": 18,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-21",
+        "count": 21,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-30",
+        "count": 24,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-07-31",
+        "count": 27,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-06",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-07",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-08",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-09",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-10",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-16",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-17",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-18",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-19",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-20",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-26",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-27",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-28",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-29",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-08-30",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-05",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-06",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-07",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-08",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-09",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-15",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-16",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-17",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-18",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-19",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-25",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-26",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-27",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-28",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v1"
+      },
+      {
+        "date": "2026-09-29",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v1"
+      },
+      {
+        "date": "2026-10-05",
+        "count": 88,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-06",
+        "count": 120,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-07",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-08",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-09",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-15",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-16",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-17",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-18",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-19",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-25",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-26",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-27",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-28",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-29",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-04",
+        "count": 210,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-05",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-06",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-08",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-09",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-10",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-11",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-12",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-13",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-14",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-15",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-16",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-17",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-18",
+        "count": 312,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-19",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-20",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-21",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-22",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-23",
+        "count": 70,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-24",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-25",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-26",
+        "count": 144,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-27",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-28",
+        "count": 38,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-29",
+        "count": 46,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-30",
+        "count": 54,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-01",
+        "count": 62,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-02",
+        "count": 185,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-03",
+        "count": 6,
+        "provider": "Codex",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-04",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-05",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-06",
+        "count": 30,
+        "provider": "Codex",
+        "era": "v2"
+      }
+    ],
+    "startDay": "2026-04-12",
+    "endDay": "2026-12-06"
+  },
+  "tokens": {
+    "available": true,
+    "totalTokens": 18400000000,
+    "uncachedInputTokens": 410000000,
+    "cachedInputTokens": 17600000000,
+    "cacheCreationTokens": 190000000,
+    "outputTokens": 140000000,
+    "reasoningTokens": 60000000,
+    "cacheHitRatePct": 96.7,
+    "estimatedApiValueUsd": 7420,
+    "records": 98200,
+    "byProvider": [
+      {
+        "provider": "Claude",
+        "tokens": 9600000000,
+        "sharePct": 52.2
+      },
+      {
+        "provider": "Codex",
+        "tokens": 6200000000,
+        "sharePct": 33.7
+      },
+      {
+        "provider": "Antigravity",
+        "tokens": 1700000000,
+        "sharePct": 9.2
+      },
+      {
+        "provider": "Cursor",
+        "tokens": 900000000,
+        "sharePct": 4.9
+      }
+    ],
+    "topModelsByTokens": [
+      {
+        "provider": "Claude",
+        "model": "Claude Opus 5.5",
+        "tokens": 7100000000,
+        "sharePct": 38.6
+      },
+      {
+        "provider": "Codex",
+        "model": "GPT-6.2 Sol",
+        "tokens": 4800000000,
+        "sharePct": 26.1
+      },
+      {
+        "provider": "Claude",
+        "model": "Claude Sonnet 5.5",
+        "tokens": 2500000000,
+        "sharePct": 13.6
+      },
+      {
+        "provider": "Antigravity",
+        "model": "Gemini 4 Neon",
+        "tokens": 1700000000,
+        "sharePct": 9.2
+      },
+      {
+        "provider": "Cursor",
+        "model": "Composer 2.5",
+        "tokens": 900000000,
+        "sharePct": 4.9
+      }
+    ],
+    "peakTokenDay": {
+      "date": "2026-11-18",
+      "label": "Nov 18",
+      "tokens": 1240000000
+    },
+    "cacheSavingsUsd": 61800.0,
+    "cacheSavingsSince": "Sep 8"
+  },
+  "threads": {
+    "total": 910,
+    "topLevel": 115,
+    "subagent": 795,
+    "userStarted": 94,
+    "agentStarted": 816,
+    "multiplierRatio": 8.7,
+    "settled": 842,
+    "pinned": 18,
+    "userForked": 6,
+    "appOwnedSubagents": 690,
+    "providerNativeSubagents": 105,
+    "subagentTotal": 795,
+    "appOwnedPct": 86.8,
+    "delegationLevels": 2,
+    "largestFamily": 212,
+    "maxSubagentsPerRun": 18,
+    "topLevelSettled": 101,
+    "topLevelOpen": 14,
+    "avgDaysToSettle": 2.1
+  },
+  "relay": {
+    "pairs": [
+      {
+        "from": "Claude",
+        "to": "Codex",
+        "count": 312,
+        "crossProvider": true
+      },
+      {
+        "from": "Claude",
+        "to": "Claude",
+        "count": 240,
+        "crossProvider": false
+      },
+      {
+        "from": "Codex",
+        "to": "Codex",
+        "count": 128,
+        "crossProvider": false
+      },
+      {
+        "from": "Claude",
+        "to": "Antigravity",
+        "count": 74,
+        "crossProvider": true
+      },
+      {
+        "from": "Codex",
+        "to": "Cursor",
+        "count": 41,
+        "crossProvider": true
+      }
+    ],
+    "crossProviderCount": 427,
+    "crossProviderPct": 53.7,
+    "contextHandoffs": 384,
+    "contextTransfers": 1620
+  },
+  "concurrency": {
+    "peakConcurrent": 14,
+    "peakConcurrentAt": "Nov 18, 2026 \u00b7 8:42 PM",
+    "peakDayLabel": "Nov 18, 2026",
+    "peakDayRuns": 312,
+    "longestStreak": 29,
+    "topDays": [
+      {
+        "date": "Nov 18",
+        "runs": 312
+      },
+      {
+        "date": "Nov 04",
+        "runs": 210
+      },
+      {
+        "date": "Dec 02",
+        "runs": 185
+      },
+      {
+        "date": "Oct 14",
+        "runs": 164
+      },
+      {
+        "date": "Nov 26",
+        "runs": 144
+      },
+      {
+        "date": "Oct 06",
+        "runs": 120
+      },
+      {
+        "date": "Oct 05",
+        "runs": 88
+      }
+    ]
+  },
+  "models": {
+    "providers": [
+      {
+        "id": "claudeAgent",
+        "name": "Claude",
+        "runs": 2580,
+        "sharePct": 53.5
+      },
+      {
+        "id": "codex",
+        "name": "Codex",
+        "runs": 1420,
+        "sharePct": 29.5
+      },
+      {
+        "id": "antigravity",
+        "name": "Antigravity",
+        "runs": 510,
+        "sharePct": 10.6
+      },
+      {
+        "id": "cursor",
+        "name": "Cursor",
+        "runs": 310,
+        "sharePct": 6.4
+      }
+    ],
+    "topModels": [
+      {
+        "provider": "Claude",
+        "model": "Claude Opus 5.5",
+        "runs": 1810,
+        "sharePct": 37.6
+      },
+      {
+        "provider": "Codex",
+        "model": "GPT-6.2 Sol",
+        "runs": 1120,
+        "sharePct": 23.2
+      },
+      {
+        "provider": "Claude",
+        "model": "Claude Sonnet 5.5",
+        "runs": 770,
+        "sharePct": 16.0
+      },
+      {
+        "provider": "Antigravity",
+        "model": "Gemini 4 Neon",
+        "runs": 510,
+        "sharePct": 10.6
+      },
+      {
+        "provider": "Cursor",
+        "model": "Composer 2.5",
+        "runs": 310,
+        "sharePct": 6.4
+      }
+    ],
+    "topModelsByTokens": [
+      {
+        "provider": "Claude",
+        "model": "Claude Opus 5.5",
+        "tokens": 7100000000,
+        "sharePct": 38.6
+      },
+      {
+        "provider": "Codex",
+        "model": "GPT-6.2 Sol",
+        "tokens": 4800000000,
+        "sharePct": 26.1
+      },
+      {
+        "provider": "Claude",
+        "model": "Claude Sonnet 5.5",
+        "tokens": 2500000000,
+        "sharePct": 13.6
+      },
+      {
+        "provider": "Antigravity",
+        "model": "Gemini 4 Neon",
+        "tokens": 1700000000,
+        "sharePct": 9.2
+      },
+      {
+        "provider": "Cursor",
+        "model": "Composer 2.5",
+        "tokens": 900000000,
+        "sharePct": 4.9
+      }
+    ],
+    "monthlyEvolution": [
+      {
+        "month": "2026-10",
+        "label": "Oct 2026",
+        "total": 1420,
+        "providers": {
+          "Claude": 640,
+          "Codex": 620,
+          "Cursor": 160
+        }
+      },
+      {
+        "month": "2026-11",
+        "label": "Nov 2026",
+        "total": 2480,
+        "providers": {
+          "Claude": 1420,
+          "Codex": 640,
+          "Antigravity": 320,
+          "Cursor": 100
+        }
+      },
+      {
+        "month": "2026-12",
+        "label": "Dec 2026",
+        "total": 920,
+        "providers": {
+          "Claude": 520,
+          "Codex": 160,
+          "Antigravity": 190,
+          "Cursor": 50
+        }
+      }
+    ],
+    "modelBreakup": {
+      "fromModel": "GPT-6.2 Sol",
+      "fromMonth": "Oct",
+      "toModel": "Claude Opus 5.5",
+      "toMonth": "Dec"
+    }
+  },
+  "shipping": {
+    "worktrees": 248,
+    "worktreePct": 27.3,
+    "checkpoints": 4820,
+    "plans": 74,
+    "totalPrs": 142,
+    "mergedPrs": 124,
+    "openPrs": 9,
+    "closedPrs": 9,
+    "mergeRatePct": 87.3,
+    "topPrRepos": [
+      {
+        "repo": "acme/canvas-engine",
+        "count": 64
+      },
+      {
+        "repo": "acme/cli-runtime",
+        "count": 48
+      },
+      {
+        "repo": "acme/docs-site",
+        "count": 30
+      }
+    ],
+    "topProjects": [
+      {
+        "title": "canvas-engine",
+        "threads": 420,
+        "topLevelThreads": 42
+      },
+      {
+        "title": "cli-runtime",
+        "threads": 290,
+        "topLevelThreads": 36
+      },
+      {
+        "title": "docs-site",
+        "threads": 200,
+        "topLevelThreads": 37
+      }
+    ],
+    "marathonThreads": [
+      {
+        "title": "Refactor WebGPU render pipeline",
+        "project": "canvas-engine",
+        "runs": 342
+      },
+      {
+        "title": "Port the CLI to the new runtime",
+        "project": "cli-runtime",
+        "runs": 188
+      },
+      {
+        "title": "Rewrite the docs search",
+        "project": "docs-site",
+        "runs": 96
+      }
+    ],
+    "additions": 318400,
+    "deletions": 92100,
+    "changedFiles": 4180,
+    "bestMergeDay": {
+      "date": "2026-11-19",
+      "label": "Nov 19",
+      "count": 9
+    },
+    "mergedOnRed": 3
+  },
+  "quirks": {
+    "effortDial": {
+      "low": 40,
+      "medium": 820,
+      "high": 3210,
+      "max": 180,
+      "total": 4250,
+      "highPlusPct": 79.8
+    },
+    "interruptedCount": 86,
+    "failedCount": 42,
+    "completionRatePct": 97.3,
+    "ghostRun": {
+      "timeLabel": "2:48 AM",
+      "dateLabel": "Nov 18",
+      "threadTitle": "Fix flaky worker reconnect loop",
+      "project": "cli-runtime"
+    },
+    "lateNightHumanRuns": 54,
+    "longestHumanSessionHours": 6.4,
+    "leftOnRead": {
+      "totalQuestions": 46,
+      "resolved": 44,
+      "pending": 2,
+      "avgReplyMinutes": 8.4,
+      "medianReplyMinutes": 1.2
+    },
+    "leverage": {
+      "shellCommands": 68400,
+      "fileChanges": 4920,
+      "reasoningBlocks": 41200,
+      "webSearches": 820,
+      "userMessages": 3120,
+      "commandsPerMessage": 21.9
+    },
+    "pinnedThreads": 18,
+    "toolCalls": 88600,
+    "toolCallsFailed": 3940,
+    "approvalPrompts": 310,
+    "limitWalls": {
+      "count": 5,
+      "topMonth": "November",
+      "topMonthCount": 3
+    },
+    "compactions": 204,
+    "visualizations": 58,
+    "visualizationsSource": "attachment files",
+    "newProjects": 7
+  },
+  "controlPlane": {
+    "hostOs": "macOS",
+    "mobileStarts": 28,
+    "webStarts": 66,
+    "mobileStartPct": 29.8,
+    "mobileSessions": 148,
+    "tabletSessions": 12,
+    "desktopSessions": 94,
+    "connectedDevices": 3,
+    "deviceOS": [
+      "iOS",
+      "macOS",
+      "Linux"
+    ],
+    "linkedEnvironments": 2,
+    "linkedEnvironmentNames": [
+      "build-vps-01",
+      "mac-studio"
+    ],
+    "deviceToolsActive": true,
+    "scheduledTasks": 9,
+    "scheduledRuns": 410,
+    "browserScreenshots": 96,
+    "browserRecordings": 4,
+    "browserSessions": 88,
+    "deviceSessions": 21,
+    "toolScan": "complete",
+    "connect": {
+      "active": true,
+      "hostOs": "macOS",
+      "devices": [
+        {
+          "label": "iPhone",
+          "os": "iOS",
+          "kind": "mobile",
+          "sessions": 148
+        },
+        {
+          "label": "Linux PC",
+          "os": "Linux",
+          "kind": "desktop",
+          "sessions": 36
+        },
+        {
+          "label": "iPad",
+          "os": "iOS",
+          "kind": "tablet",
+          "sessions": 12
+        }
+      ],
+      "osList": [
+        "macOS",
+        "iOS",
+        "Linux"
+      ],
+      "remoteSessions": 196,
+      "nonPhoneSessions": 48,
+      "hostAppSessions": 58,
+      "pairedDevices": 3
+    },
+    "fleet": {
+      "machines": 3,
+      "handoffs": 46,
+      "remoteCalls": 5120,
+      "deviceHosts": 2,
+      "list": [
+        {
+          "label": "This machine",
+          "kind": "macOS",
+          "sharePct": 71
+        },
+        {
+          "label": "build-vps-01",
+          "kind": "linked Aug 2",
+          "sharePct": 21
+        },
+        {
+          "label": "mac-studio",
+          "kind": "linked Sep 30",
+          "sharePct": 8
+        }
+      ]
+    }
+  },
+  "rhythm": {
+    "peakHour": 21,
+    "peakHourLabel": "9 PM",
+    "peakHourRuns": 412,
+    "hourly": [
+      {
+        "hour": 0,
+        "runs": 180
+      },
+      {
+        "hour": 1,
+        "runs": 110
+      },
+      {
+        "hour": 2,
+        "runs": 72
+      },
+      {
+        "hour": 3,
+        "runs": 44
+      },
+      {
+        "hour": 4,
+        "runs": 28
+      },
+      {
+        "hour": 5,
+        "runs": 18
+      },
+      {
+        "hour": 6,
+        "runs": 24
+      },
+      {
+        "hour": 7,
+        "runs": 62
+      },
+      {
+        "hour": 8,
+        "runs": 140
+      },
+      {
+        "hour": 9,
+        "runs": 210
+      },
+      {
+        "hour": 10,
+        "runs": 260
+      },
+      {
+        "hour": 11,
+        "runs": 295
+      },
+      {
+        "hour": 12,
+        "runs": 250
+      },
+      {
+        "hour": 13,
+        "runs": 240
+      },
+      {
+        "hour": 14,
+        "runs": 270
+      },
+      {
+        "hour": 15,
+        "runs": 280
+      },
+      {
+        "hour": 16,
+        "runs": 265
+      },
+      {
+        "hour": 17,
+        "runs": 245
+      },
+      {
+        "hour": 18,
+        "runs": 290
+      },
+      {
+        "hour": 19,
+        "runs": 330
+      },
+      {
+        "hour": 20,
+        "runs": 385
+      },
+      {
+        "hour": 21,
+        "runs": 412
+      },
+      {
+        "hour": 22,
+        "runs": 310
+      },
+      {
+        "hour": 23,
+        "runs": 224
+      }
+    ],
+    "longestStreak": 29,
+    "topWeekday": "Wednesday",
+    "weekendPct": 18.5,
+    "nightPct": 28.4,
+    "chronotype": "Night owl"
+  },
+  "persona": {
+    "name": "The Polyglot Relayer",
+    "runnerUp": "The Worktree Architect",
+    "tagline": "Zero brand loyalty, maximum signal. You route every subtask to whichever model lab hits hardest.",
+    "traits": [
+      {
+        "label": "Orchestration",
+        "value": 64
+      },
+      {
+        "label": "Multi-Model",
+        "value": 95
+      },
+      {
+        "label": "Ship Velocity",
+        "value": 77
+      },
+      {
+        "label": "Reasoning Heat",
+        "value": 80
+      }
+    ]
+  },
+  "blendCode": "T3B1:eyJ5IjoyMDI2LCJwIjoiVGhlIFBvbHlnbG90IFJlbGF5ZXIiLCJoIjo2NDIsImQiOjExMiwiYyI6MTQsIngiOjU0LCJtIjo4NywiciI6ODAsImIiOjMwLCJtMSI6IkNsYXVkZSBPcHVzIDUuNSIsInAxIjoiQ2xhdWRlIn0",
+  "selectedSlides": [
+    "time",
+    "origin",
+    "heatmap",
+    "tokens",
+    "multiplier",
+    "relay",
+    "fleet",
+    "concurrency",
+    "models",
+    "shipping",
+    "quirks",
+    "pocket",
+    "persona"
+  ],
+  "fingerprint": {
+    "order": [
+      "swarm",
+      "relay",
+      "fleet",
+      "pocket",
+      "clock",
+      "hands",
+      "ship"
+    ],
+    "dims": [
+      {
+        "k": "swarm",
+        "name": "Swarm",
+        "score": 33,
+        "stat": "14",
+        "lab": "agents at once",
+        "mode": "swarm",
+        "rank": 6
+      },
+      {
+        "k": "relay",
+        "name": "Relay",
+        "score": 100,
+        "stat": "312",
+        "lab": "Claude to Codex",
+        "mode": "relay",
+        "rank": 0
+      },
+      {
+        "k": "fleet",
+        "name": "Fleet",
+        "score": 65,
+        "stat": "3",
+        "lab": "machines linked",
+        "mode": "fleet",
+        "rank": 1
+      },
+      {
+        "k": "pocket",
+        "name": "Pocket",
+        "score": 44,
+        "stat": "30%",
+        "lab": "of threads you started, on a phone",
+        "mode": "pocket",
+        "rank": 5
+      },
+      {
+        "k": "clock",
+        "name": "Clockwork",
+        "score": 65,
+        "stat": "410",
+        "lab": "scheduled runs",
+        "mode": "clock",
+        "rank": 2
+      },
+      {
+        "k": "hands",
+        "name": "Hands",
+        "score": 60,
+        "stat": "109",
+        "lab": "browser and device sessions",
+        "mode": "hands",
+        "rank": 3
+      },
+      {
+        "k": "ship",
+        "name": "Ship",
+        "score": 56,
+        "stat": "124",
+        "lab": "PRs merged",
+        "mode": "ship",
+        "rank": 4
+      }
+    ],
+    "name": "The Polyglot Relayer",
+    "badges": [
+      "29-day streak",
+      "High reasoning 80%",
+      "4 providers"
+    ],
+    "slots": [
+      [
+        "312",
+        "Claude to Codex"
+      ],
+      [
+        "3",
+        "machines linked"
+      ],
+      [
+        "410",
+        "scheduled runs"
+      ]
+    ],
+    "unlocked": 7
+  },
+  "voice": {
+    "prompts": 2840,
+    "medianWords": 24,
+    "style": "Direct",
+    "questions": 1120,
+    "withAttachments": 295,
+    "polite": 182,
+    "politePct": 6.4,
+    "counts": {
+      "actually": 194,
+      "fix": 168,
+      "test": 212,
+      "ship": 146,
+      "wait": 74,
+      "nice": 96,
+      "sorry": 31,
+      "please": 134,
+      "thanks": 48
+    }
+  }
+}

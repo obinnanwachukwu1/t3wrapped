@@ -1,0 +1,639 @@
+{
+  "year": 2026,
+  "generatedAt": "2026-12-06T20:00:00+00:00",
+  "timeDilation": {
+    "computeHours": 38.2,
+    "computeDays": 1.6,
+    "totalRuns": 412,
+    "timedRuns": 412,
+    "activeDays": 19,
+    "v2ActiveDays": 19,
+    "v1Messages": 0,
+    "avgAgentHoursPerActiveDay": 2.0,
+    "timeDilationFactor": 0.02,
+    "firstThreadAt": "2026-09-22T18:04:00Z",
+    "medianRunSeconds": 48,
+    "p90RunMinutes": 9.5,
+    "longestRunHours": 1.2
+  },
+  "origin": {
+    "available": true,
+    "firstSeenAt": "2026-09-22T18:04:00Z",
+    "firstSeenIsoDay": "2026-09-22",
+    "firstSeenLabel": "Sep 22, 2026",
+    "daysOnT3": 75,
+    "daysAfterLaunch": 205,
+    "lifespanCoveragePct": 26.8,
+    "joinPosPct": 73.2,
+    "cohort": "Pre-Orchestrator V2",
+    "cohortCopy": "Lived through Orchestrator V1 before cross-harness delegation.",
+    "badges": [
+      "Pre-Orchestrator V2",
+      "v0.1.14"
+    ],
+    "firstProject": "portfolio-site",
+    "currentVersion": "0.1.14",
+    "milestones": [
+      {
+        "date": "2026-03-01",
+        "shortDate": "Mar 1",
+        "label": "v0.0.0-alpha.1",
+        "desc": "First public alpha",
+        "posPct": 2.0,
+        "witnessed": false
+      },
+      {
+        "date": "2026-04-14",
+        "shortDate": "Apr 14",
+        "label": "Nightlies",
+        "desc": "Nightly channel opens",
+        "posPct": 15.7,
+        "witnessed": false
+      },
+      {
+        "date": "2026-07-14",
+        "shortDate": "Jul 14",
+        "label": "T3 Connect",
+        "desc": "Remote & mobile sessions",
+        "posPct": 48.2,
+        "witnessed": false
+      },
+      {
+        "date": "2026-10-03",
+        "shortDate": "Oct 3",
+        "label": "V2 Nightly",
+        "desc": "Orchestrator V2 migration",
+        "posPct": 77.1,
+        "witnessed": true
+      },
+      {
+        "date": "2026-10-15",
+        "shortDate": "Oct 15",
+        "label": "v0.1.0",
+        "desc": "Stable V2 & cross-harness",
+        "posPct": 81.4,
+        "witnessed": true
+      }
+    ]
+  },
+  "heatmap": {
+    "days": [
+      {
+        "date": "2026-09-22",
+        "count": 9,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-09-23",
+        "count": 14,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-09-28",
+        "count": 6,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-04",
+        "count": 22,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-05",
+        "count": 31,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-11",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-19",
+        "count": 28,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-10-25",
+        "count": 17,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-01",
+        "count": 35,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-02",
+        "count": 19,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-08",
+        "count": 44,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-09",
+        "count": 61,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-15",
+        "count": 23,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-22",
+        "count": 18,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-11-29",
+        "count": 26,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-03",
+        "count": 11,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-04",
+        "count": 8,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-05",
+        "count": 16,
+        "provider": "Claude",
+        "era": "v2"
+      },
+      {
+        "date": "2026-12-06",
+        "count": 12,
+        "provider": "Claude",
+        "era": "v2"
+      }
+    ],
+    "startDay": "2026-09-22",
+    "endDay": "2026-12-06"
+  },
+  "tokens": {
+    "available": true,
+    "totalTokens": 311402118,
+    "uncachedInputTokens": 31200411,
+    "cachedInputTokens": 262001500,
+    "cacheCreationTokens": 11800207,
+    "outputTokens": 5600000,
+    "reasoningTokens": 800000,
+    "cacheHitRatePct": 85.9,
+    "estimatedApiValueUsd": 142,
+    "records": 2210,
+    "byProvider": [
+      {
+        "provider": "Claude",
+        "tokens": 311402118,
+        "sharePct": 100.0
+      }
+    ],
+    "topModelsByTokens": [
+      {
+        "provider": "Claude",
+        "model": "Claude Opus 5.5",
+        "tokens": 290402118,
+        "sharePct": 93.3
+      },
+      {
+        "provider": "Claude",
+        "model": "Claude Fable 5.2",
+        "tokens": 21000000,
+        "sharePct": 6.7
+      }
+    ],
+    "peakTokenDay": {
+      "date": "2026-11-09",
+      "label": "Nov 9",
+      "tokens": 41000000
+    },
+    "cacheSavingsUsd": 0.0,
+    "cacheSavingsSince": null
+  },
+  "threads": {
+    "total": 41,
+    "topLevel": 41,
+    "subagent": 0,
+    "userStarted": 41,
+    "agentStarted": 0,
+    "multiplierRatio": 0.0,
+    "settled": 33,
+    "pinned": 2,
+    "userForked": 1,
+    "appOwnedSubagents": 0,
+    "providerNativeSubagents": 0,
+    "subagentTotal": 0,
+    "appOwnedPct": 0.0,
+    "delegationLevels": 0,
+    "largestFamily": 0,
+    "maxSubagentsPerRun": 0,
+    "topLevelSettled": 33,
+    "topLevelOpen": 8,
+    "avgDaysToSettle": 1.4
+  },
+  "relay": {
+    "pairs": [],
+    "crossProviderCount": 0,
+    "crossProviderPct": 0.0,
+    "contextHandoffs": 0,
+    "contextTransfers": 0
+  },
+  "concurrency": {
+    "peakConcurrent": 2,
+    "peakConcurrentAt": "Nov 9, 2026 \u00b7 8:12 PM",
+    "peakDayLabel": "Nov 9, 2026",
+    "peakDayRuns": 61,
+    "longestStreak": 4,
+    "topDays": [
+      {
+        "date": "Nov 09",
+        "runs": 61
+      },
+      {
+        "date": "Nov 08",
+        "runs": 44
+      }
+    ]
+  },
+  "models": {
+    "providers": [
+      {
+        "id": "claudeAgent",
+        "name": "Claude",
+        "runs": 412,
+        "sharePct": 100.0
+      }
+    ],
+    "topModels": [
+      {
+        "provider": "Claude",
+        "model": "Claude Opus 5.5",
+        "runs": 371,
+        "sharePct": 90.0
+      },
+      {
+        "provider": "Claude",
+        "model": "Claude Fable 5.2",
+        "runs": 41,
+        "sharePct": 10.0
+      }
+    ],
+    "monthlyEvolution": [],
+    "modelBreakup": []
+  },
+  "shipping": {
+    "worktrees": 3,
+    "worktreePct": 7.3,
+    "checkpoints": 388,
+    "plans": 4,
+    "totalPrs": 7,
+    "mergedPrs": 6,
+    "openPrs": 1,
+    "closedPrs": 0,
+    "mergeRatePct": 85.7,
+    "topPrRepos": [
+      {
+        "repo": "sam/portfolio-site",
+        "count": 6
+      }
+    ],
+    "topProjects": [
+      {
+        "title": "portfolio-site",
+        "threads": 29,
+        "topLevelThreads": 29
+      }
+    ],
+    "marathonThreads": [
+      {
+        "title": "Rebuild the landing page",
+        "project": "portfolio-site",
+        "runs": 118
+      },
+      {
+        "title": "Fix the contact form",
+        "project": "portfolio-site",
+        "runs": 44
+      }
+    ],
+    "additions": 2140,
+    "deletions": 611,
+    "changedFiles": 58,
+    "bestMergeDay": {
+      "date": "2026-11-09",
+      "label": "Nov 9",
+      "count": 2
+    },
+    "mergedOnRed": 0
+  },
+  "quirks": {
+    "effortDial": {
+      "low": 12,
+      "medium": 243,
+      "high": 157,
+      "max": 0,
+      "total": 412,
+      "highPlusPct": 38.1
+    },
+    "interruptedCount": 9,
+    "failedCount": 3,
+    "completionRatePct": 97.1,
+    "ghostRun": null,
+    "lateNightHumanRuns": 2,
+    "longestHumanSessionHours": 3.2,
+    "leftOnRead": {
+      "totalQuestions": 6,
+      "resolved": 6,
+      "pending": 0,
+      "avgReplyMinutes": 4.0,
+      "medianReplyMinutes": 3.0
+    },
+    "leverage": {
+      "shellCommands": 3180,
+      "fileChanges": 402,
+      "reasoningBlocks": 2890,
+      "webSearches": 31,
+      "userMessages": 398,
+      "commandsPerMessage": 8.0
+    },
+    "pinnedThreads": 2,
+    "toolCalls": 3720,
+    "toolCallsFailed": 96,
+    "approvalPrompts": 31,
+    "limitWalls": {
+      "count": 0,
+      "topMonth": null,
+      "topMonthCount": 0
+    },
+    "compactions": 9,
+    "visualizations": 4,
+    "visualizationsSource": "attachment files",
+    "newProjects": 2
+  },
+  "controlPlane": {
+    "hostOs": "macOS",
+    "mobileStarts": 0,
+    "webStarts": 41,
+    "mobileStartPct": 0.0,
+    "mobileSessions": 0,
+    "tabletSessions": 0,
+    "desktopSessions": 22,
+    "connectedDevices": 0,
+    "deviceOS": [],
+    "linkedEnvironments": 0,
+    "linkedEnvironmentNames": [],
+    "deviceToolsActive": false,
+    "scheduledTasks": 0,
+    "scheduledRuns": 0,
+    "browserScreenshots": 6,
+    "browserRecordings": 0,
+    "browserSessions": 6,
+    "deviceSessions": 0,
+    "toolScan": "complete",
+    "connect": {
+      "active": false,
+      "hostOs": "macOS",
+      "devices": [],
+      "osList": [
+        "macOS"
+      ],
+      "remoteSessions": 0,
+      "nonPhoneSessions": 0,
+      "hostAppSessions": 22,
+      "pairedDevices": 0
+    },
+    "fleet": null
+  },
+  "rhythm": {
+    "peakHour": 20,
+    "peakHourLabel": "8 PM",
+    "peakHourRuns": 64,
+    "hourly": [
+      {
+        "hour": 0,
+        "runs": 0
+      },
+      {
+        "hour": 1,
+        "runs": 0
+      },
+      {
+        "hour": 2,
+        "runs": 0
+      },
+      {
+        "hour": 3,
+        "runs": 0
+      },
+      {
+        "hour": 4,
+        "runs": 0
+      },
+      {
+        "hour": 5,
+        "runs": 0
+      },
+      {
+        "hour": 6,
+        "runs": 0
+      },
+      {
+        "hour": 7,
+        "runs": 0
+      },
+      {
+        "hour": 8,
+        "runs": 0
+      },
+      {
+        "hour": 9,
+        "runs": 12
+      },
+      {
+        "hour": 10,
+        "runs": 12
+      },
+      {
+        "hour": 11,
+        "runs": 12
+      },
+      {
+        "hour": 12,
+        "runs": 12
+      },
+      {
+        "hour": 13,
+        "runs": 12
+      },
+      {
+        "hour": 14,
+        "runs": 12
+      },
+      {
+        "hour": 15,
+        "runs": 12
+      },
+      {
+        "hour": 16,
+        "runs": 12
+      },
+      {
+        "hour": 17,
+        "runs": 12
+      },
+      {
+        "hour": 18,
+        "runs": 12
+      },
+      {
+        "hour": 19,
+        "runs": 12
+      },
+      {
+        "hour": 20,
+        "runs": 64
+      },
+      {
+        "hour": 21,
+        "runs": 12
+      },
+      {
+        "hour": 22,
+        "runs": 12
+      },
+      {
+        "hour": 23,
+        "runs": 0
+      }
+    ],
+    "longestStreak": 4,
+    "topWeekday": "Saturday",
+    "weekendPct": 61.2,
+    "nightPct": 11.2,
+    "chronotype": "Afternoon builder"
+  },
+  "persona": {
+    "name": "The Deep-Thread Craftsperson",
+    "runnerUp": "The Worktree Architect",
+    "tagline": "No throwaway prompts. Reasoning stays cranked high inside persistent threads until the diff holds up.",
+    "traits": [
+      {
+        "label": "Orchestration",
+        "value": 2
+      },
+      {
+        "label": "Multi-Model",
+        "value": 12
+      },
+      {
+        "label": "Ship Velocity",
+        "value": 53
+      },
+      {
+        "label": "Reasoning Heat",
+        "value": 38
+      }
+    ]
+  },
+  "fingerprint": {
+    "order": [
+      "swarm",
+      "relay",
+      "fleet",
+      "pocket",
+      "clock",
+      "hands",
+      "ship"
+    ],
+    "dims": [
+      {
+        "k": "ship",
+        "name": "Ship",
+        "score": 16,
+        "stat": "6",
+        "lab": "PRs merged",
+        "mode": "ship",
+        "rank": 0
+      }
+    ],
+    "name": "The Deep-Thread Craftsperson",
+    "badges": [
+      "75 days in",
+      "Mostly Opus 5.5"
+    ],
+    "slots": [
+      [
+        "6",
+        "PRs merged"
+      ],
+      [
+        "412",
+        "agent runs"
+      ],
+      [
+        "19",
+        "active days"
+      ]
+    ],
+    "unlocked": 1
+  },
+  "blendCode": "T3B1:eyJ5IjoyMDI2LCJwIjoiVGhlIERlZXAtVGhyZWFkIENyYWZ0c3BlcnNvbiIsImgiOjM4LCJkIjoxOSwiYyI6MiwieCI6MCwibSI6ODYsInIiOjM4LCJiIjowLCJtMSI6IkNsYXVkZSBPcHVzIDUuNSIsInAxIjoiQ2xhdWRlIn0",
+  "selectedSlides": [
+    "time",
+    "origin",
+    "heatmap",
+    "tokens",
+    "concurrency",
+    "models",
+    "shipping",
+    "quirks",
+    "pocket",
+    "persona"
+  ],
+  "voice": {
+    "prompts": 218,
+    "medianWords": 34,
+    "style": "Detailed",
+    "questions": 92,
+    "withAttachments": 19,
+    "polite": 49,
+    "politePct": 22.5,
+    "counts": {
+      "actually": 14,
+      "fix": 26,
+      "test": 31,
+      "ship": 18,
+      "wait": 9,
+      "nice": 22,
+      "sorry": 4,
+      "please": 32,
+      "thanks": 17
+    }
+  }
+}
